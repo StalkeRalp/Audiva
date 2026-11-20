@@ -19,6 +19,19 @@ function client() {
   return getSupabaseBrowserClient();
 }
 
+function authCallbackOrigin() {
+  const current = window.location.origin;
+  const isLoopback = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (isLoopback) return current;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL || (window.location.hostname.endsWith(".vercel.app") ? "https://audiva-tau.vercel.app" : "");
+  if (!configured) return current;
+  try {
+    const canonical = new URL(configured);
+    if (canonical.protocol === "https:") return canonical.origin;
+  } catch { /* Fall back to the current origin when the public URL is unset or malformed. */ }
+  return current;
+}
+
 export async function loginWithEmail(email, password) {
   const { data, error } = await client().auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
@@ -58,11 +71,16 @@ export async function resendSignupOtp(email) {
 }
 
 export async function signInWithGoogle(redirectPath = "/spotify/onboarding") {
+  const callback = new URL("/auth/callback", authCallbackOrigin());
+  callback.searchParams.set("next", redirectPath);
+  callback.searchParams.set("theme", document.documentElement.dataset.theme === "apple" ? "apple" : "audiva");
   const { data, error } = await client().auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectPath)}` },
+    options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
   });
   if (error) throw error;
+  if (!data?.url) throw new Error("Google n’a pas fourni d’adresse de connexion.");
+  window.location.assign(data.url);
   return data;
 }
 

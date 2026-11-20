@@ -62,7 +62,9 @@ function ConnexionForm() {
   const providerError = useMemo(() => getSpotifyOAuthError(callbackHash), [callbackHash]);
   const [error, setError] = useState(() => {
     const code = searchParams.get("erreur");
-    return code ? code === "configuration" ? "Supabase n’est pas configuré dans .env." : "Le lien de confirmation a expiré ou n’est plus valide. Réessayez." : "";
+    return code === "configuration" ? "Supabase n’est pas configuré dans .env."
+      : code === "reseau" ? "La connexion au service d’authentification a été interrompue. Vérifiez Internet puis réessayez."
+      : code ? "Le lien de confirmation a expiré ou n’est plus valide. Réessayez." : "";
   });
 
   async function handleSubmit(event) {

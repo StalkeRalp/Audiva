@@ -83,6 +83,7 @@ export default function AuthProvider({ children }) {
       receivedAuthEvent = true;
       storeSpotifyProviderSession(session);
       const verifiedUser = sessionUser(session);
+      if (verifiedUser) { try { window.localStorage.removeItem("audiva-explicitly-signed-out"); } catch {} }
       discardUnverifiedSession(client, session);
       setSession(verifiedUser, false, "ready");
     });

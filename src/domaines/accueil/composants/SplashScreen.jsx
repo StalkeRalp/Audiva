@@ -15,7 +15,15 @@ export default function SplashScreen({ bungeeClassName }) {
   const authLoading = useAuthStore(state => state.loading);
 
   useEffect(() => {
-    if (!authLoading && user?.id) router.replace("/accueil");
+    if (authLoading) return;
+    if (user?.id) {
+      try { localStorage.removeItem("audiva-explicitly-signed-out"); } catch {}
+      router.replace("/accueil");
+      return;
+    }
+    try {
+      if (localStorage.getItem("audiva-explicitly-signed-out") === "1") router.replace("/authentification/connexion");
+    } catch {}
   }, [authLoading, router, user?.id]);
 
   if (authLoading || user?.id) {

@@ -14,6 +14,7 @@ import { InstallPWAButton } from "@/composants/layout/InstallPWAButton";
 import { toggleAppleTheme } from "@/composants/layout/ThemeProvider";
 import { searchContent } from "@/domaines/recherche/services/rechercheService";
 import { useBibliothequeStore } from "@/domaines/bibliotheque/stores/bibliothequeStore";
+import { loadCloudAccount } from "@/services/supabase/account";
 
 export function BarreSuperieure() {
   const router = useRouter();
@@ -56,7 +57,11 @@ export function BarreSuperieure() {
       try {
         const stored = await loadProfileSettings();
         const savedProfile = stored?.profile || {};
-        setProfile({ name: savedProfile.name || authName, avatar: savedProfile.avatar || providerAvatar });
+        let cloudAvatar = "";
+        if (user?.id) {
+          try { cloudAvatar = (await loadCloudAccount(user.id))?.profile?.avatar || ""; } catch { /* Keep the profile available offline from local storage. */ }
+        }
+        setProfile({ name: savedProfile.name || authName, avatar: cloudAvatar || savedProfile.avatar || providerAvatar });
       } catch {
         setProfile({ name: authName, avatar: providerAvatar });
       }

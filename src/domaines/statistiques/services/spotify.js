@@ -47,6 +47,17 @@ function saveAuth(data, previous = {}) {
   return auth;
 }
 
+/** Network failures are temporary: keep both Spotify tokens so the app can retry online. */
+export function isSpotifyNetworkError(error) {
+  if (error?.name === "AbortError") return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  return error instanceof TypeError || error?.name === "AuthRetryableFetchError" ||
+    /failed to fetch|network request failed|fetch failed|networkerror|connexion internet/i.test(error?.message || "");
+}
+
+const offlineSpotifyMessage = "Connexion Internet indisponible. Votre session Spotify est conservée et la lecture pourra reprendre dès le retour du réseau.";
+let tokenRefreshPromise = null;
+
 export async function authorizeSpotify({ returnTo, resumePlayback = false, skipLocalRedirect = false, expectedUserId } = {}) {
   const destination = safeReturnTo(returnTo || `${location.pathname}${location.search}`);
   if (location.hostname === "localhost" && !skipLocalRedirect) {
@@ -126,20 +137,42 @@ export function hasSpotifySession() {
   return Boolean(auth?.access || auth?.refresh);
 }
 
-export async function getSpotifyAccessToken() {
-  const auth = readAuth();
-  if (auth?.access && auth.expires > Date.now() + 60_000) return auth.access;
+export async function getSpotifyAccessToken({ forceRefresh = false, rejectedToken } = {}) {
+  let auth = readAuth();
+  if (forceRefresh && rejectedToken && auth?.access !== rejectedToken && auth?.expires > Date.now() + 60_000) return auth.access;
+  if (!forceRefresh && auth?.access && auth.expires > Date.now() + 60_000) return auth.access;
   if (!auth?.refresh) throw new Error("Votre autorisation de lecture a expiré. Reconnectez votre compte.");
-  const response = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: auth.refresh, client_id: clientId }),
-  });
-  if (!response.ok) {
-    sessionStorage.removeItem("audiva-spotify-token");
-    throw new Error("Votre autorisation de lecture a expiré. Reconnectez votre compte.");
-  }
-  return saveAuth(await response.json(), auth).access;
+  if (tokenRefreshPromise) return tokenRefreshPromise;
+  tokenRefreshPromise = (async () => {
+    let response;
+    try {
+      response = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: auth.refresh, client_id: clientId }),
+      });
+    } catch (error) {
+      if (isSpotifyNetworkError(error)) throw new Error(offlineSpotifyMessage, { cause: error });
+      throw error;
+    }
+    if (!response.ok) {
+      let payload = null;
+      try { payload = await response.clone().json(); } catch { /* Keep the HTTP status as fallback. */ }
+      // Only revoke cached credentials when Spotify explicitly rejects the refresh token.
+      if (response.status === 400 && payload?.error === "invalid_grant") {
+        sessionStorage.removeItem("audiva-spotify-token");
+        throw new Error("Votre autorisation Spotify a expiré. Reconnectez votre compte.");
+      }
+      const error = new Error(response.status === 429 || response.status >= 500
+        ? "Spotify est temporairement indisponible. Votre session est conservée, réessayez dans quelques instants."
+        : "Impossible de renouveler la session Spotify pour le moment.");
+      error.status = response.status;
+      throw error;
+    }
+    return saveAuth(await response.json(), auth).access;
+  })();
+  try { return await tokenRefreshPromise; }
+  finally { tokenRefreshPromise = null; }
 }
 
 let blockedUntil = 0;
@@ -163,16 +196,29 @@ export async function spotifyRequest(path, { signal, method = "GET", body } = {}
       throw new Error("Spotify exige un seul identifiant d’appareil valide pour transférer la lecture.");
     }
   }
-  const token = await getSpotifyAccessToken();
-  const response = await fetch(`https://api.spotify.com/v1/${path || requestPath}`, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-    signal,
-  });
+  const requestWithToken = async (token) => {
+    try {
+      return await fetch(`https://api.spotify.com/v1/${path || requestPath}`, {
+        method,
+        headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+        signal,
+      });
+    } catch (error) {
+      if (isSpotifyNetworkError(error)) throw new Error(offlineSpotifyMessage, { cause: error });
+      throw error;
+    }
+  };
+  let token = await getSpotifyAccessToken();
+  let response = await requestWithToken(token);
+  if (response.status === 401) {
+    // A stale access token is not a lost session. Refresh once and retry the same operation.
+    token = await getSpotifyAccessToken({ forceRefresh: true, rejectedToken: token });
+    response = await requestWithToken(token);
+  }
   if (response.status === 401) {
     sessionStorage.removeItem("audiva-spotify-token");
-    throw new Error("Votre autorisation de lecture a expiré. Reconnectez votre compte.");
+    throw new Error("Spotify a refusé l’autorisation enregistrée. Reconnectez votre compte.");
   }
   if (response.status === 429) {
     blockedUntil = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;

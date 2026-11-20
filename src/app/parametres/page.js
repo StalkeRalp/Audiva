@@ -21,6 +21,7 @@ import { getAuthProfileImage } from "@/domaines/authentification/utilitaires/pro
 import { loadProfileSettings, saveProfileSettings } from "@/utilitaires/profilStorage";
 import { signOut, updateEmail, updatePassword } from "@/domaines/authentification/services/authService";
 import { loadCloudAccount, saveCloudAccount } from "@/services/supabase/account";
+import { promoEnabled, setPromoEnabled } from "@/domaines/lecteur/services/audivaPromo";
 
 const defaultProfile = { name: "", email: "", avatar: "", avatarPath: "", bio: "" };
 const defaultPreferences = {
@@ -50,6 +51,7 @@ export default function ParametresPage() {
   const [cloudSyncMessage, setCloudSyncMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
+  const [promoAdsEnabled, setPromoAdsEnabled] = useState(promoEnabled);
   const [cloudPreferences, setCloudPreferences] = useState({ sync_library_metadata: false, sync_listening_history: false, sync_favorites: false, sync_playlists: false, sync_recommendations: false });
 
   useEffect(() => {
@@ -199,6 +201,7 @@ export default function ParametresPage() {
             <Panel icon={MusicNote01Icon} title="Lecture">
               <Toggle label="Lecture automatique" description="Lance une suggestion lorsque votre file d’attente est terminée." value={preferences.autoplay} onChange={() => togglePreference("autoplay")} />
               <Toggle label="Lecteur compact" description="Réduit les informations secondaires dans le lecteur fixe." value={preferences.compactPlayer} onChange={() => togglePreference("compactPlayer")} />
+              <Toggle label="Messages audio Audiva" description="Écoutez le message de présentation à la connexion et après sept morceaux. Modifiable après la première diffusion." value={promoAdsEnabled} onChange={() => { const next = !promoAdsEnabled; setPromoAdsEnabled(next); setPromoEnabled(next); }} />
             </Panel>
 
             <Panel icon={VolumeHighIcon} title="Préférences audio">
@@ -262,7 +265,7 @@ export default function ParametresPage() {
             <p className="mt-3 text-sm leading-6 text-[#aebbd7]">Voulez-vous vraiment vous déconnecter de votre compte sur cet appareil ?</p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setLogoutConfirmationOpen(false)} className="border border-white/12 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/5">Annuler</button>
-              <button type="button" onClick={async () => { try { await signOut(); clearUser(); router.push("/authentification/connexion"); } catch (error) { setSaveError(error.message || "Déconnexion impossible."); } }} className="bg-rose-400 px-4 py-3 text-sm font-extrabold text-[#220810] transition hover:bg-rose-300">Oui, se déconnecter</button>
+              <button type="button" onClick={async () => { try { await signOut(); try { localStorage.setItem("audiva-explicitly-signed-out", "1"); } catch {} clearUser(); router.replace("/authentification/connexion"); } catch (error) { setSaveError(error.message || "Déconnexion impossible."); } }} className="bg-rose-400 px-4 py-3 text-sm font-extrabold text-[#220810] transition hover:bg-rose-300">Oui, se déconnecter</button>
             </div>
           </div>
         </div>

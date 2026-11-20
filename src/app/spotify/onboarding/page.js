@@ -19,6 +19,7 @@ export default function SpotifyOnboardingPage() {
   const [error, setError] = useState("");
   const [next, setNext] = useState("/accueil");
   const [userId, setUserId] = useState("");
+  const [spotifyProduct, setSpotifyProduct] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -40,6 +41,7 @@ export default function SpotifyOnboardingPage() {
         if (!hasSpotifySession()) throw new Error("Spotify non associé");
         const spotifyProfile = await spotifyRequest("me");
         if (!active) return;
+        setSpotifyProduct(spotifyProfile.product || "");
         const [preferencesResult, linkedResult] = await Promise.all([
           client.from("audiva_user_preferences").select("preferences").eq("user_id", session.user.id).maybeSingle(),
           client.from("audiva_connected_accounts").select("provider_user_id").eq("user_id", session.user.id).eq("provider", "spotify").maybeSingle(),
@@ -50,7 +52,10 @@ export default function SpotifyOnboardingPage() {
         const linkedAccount = linkedResult.data;
         const cloudConsent = preferences?.preferences?.spotify_data_consent?.accepted_at;
         const linked = linkedAccount?.provider_user_id === spotifyProfile.id;
-        if (linked && (cloudConsent || hasSpotifyDataConsent(session.user.id))) router.replace(destination);
+        if (linked && (cloudConsent || hasSpotifyDataConsent(session.user.id))) {
+          if (spotifyProfile.product && spotifyProfile.product !== "premium") setStage("free");
+          else router.replace(destination);
+        }
         else setStage("consent");
       } catch (reason) {
         if (active) {
@@ -106,10 +111,13 @@ export default function SpotifyOnboardingPage() {
       }, { onConflict: "user_id" });
       if (saveError) throw saveError;
       saveSpotifyDataConsent(userId);
-      router.replace(next);
+      if (spotifyProduct && spotifyProduct !== "premium") setStage("free");
+      else router.replace(next);
     } catch (reason) { setError(reason.message || "Impossible d’enregistrer votre accord. Réessayez."); }
     finally { setBusy(false); }
   }
+
+  function continueToAudiva() { router.replace(next); }
 
   return <main className="audiva-auth relative grid h-dvh overflow-hidden bg-[#060b18] text-white lg:grid-cols-[43.2%_56.8%]">
     <section className="relative flex h-dvh items-center justify-center overflow-hidden bg-[#060b18] px-5 py-5 sm:px-10 lg:px-14 xl:px-20">
@@ -120,8 +128,19 @@ export default function SpotifyOnboardingPage() {
         {stage === "checking" ? <><h1 className="mt-5 text-3xl font-bold">Préparation de votre espace…</h1><p className="mt-3 text-sm text-[#aebbd0]">Nous vérifions votre connexion Spotify.</p></> : stage === "connect" ? <>
           <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Retrouvez votre Spotify dans Audiva.</h1>
           <p className="mt-4 text-sm leading-6 text-[#aebbd0]">Connectez Spotify une fois pour retrouver vos titres, artistes, playlists et recommandations personnalisées ici, dans votre application.</p>
-          <div className="mt-6 space-y-3 text-sm text-[#c6d2e3]"><p className="flex items-center gap-3"><HugeiconsIcon icon={MusicNote01Icon} size={18} className="text-[#72eee7]"/>Profil, titres et artistes favoris, écoutes récentes</p><p className="flex items-center gap-3"><HugeiconsIcon icon={MusicNote01Icon} size={18} className="text-[#72eee7]"/>Playlists, bibliothèque et artistes suivis</p><p className="flex items-center gap-3"><HugeiconsIcon icon={HeadphonesIcon} size={18} className="text-[#72eee7]"/>Lecture et commandes compatibles avec Spotify</p><p className="flex items-center gap-3"><HugeiconsIcon icon={Shield01Icon} size={18} className="text-[#72eee7]"/>Spotify affiche la liste complète avant votre accord</p></div>
+          <div className="mt-6 space-y-3 text-sm text-[#c6d2e3]"><p className="flex items-center gap-3"><HugeiconsIcon icon={MusicNote01Icon} size={18} className="text-[#72eee7]"/>Profil, titres et artistes favoris, écoutes récentes</p><p className="flex items-center gap-3"><HugeiconsIcon icon={MusicNote01Icon} size={18} className="text-[#72eee7]"/>Playlists, bibliothèque et artistes suivis</p><p className="flex items-center gap-3"><HugeiconsIcon icon={HeadphonesIcon} size={18} className="text-[#72eee7]"/>Fonctions de lecture selon les droits de votre compte Spotify</p><p className="flex items-center gap-3"><HugeiconsIcon icon={Shield01Icon} size={18} className="text-[#72eee7]"/>Spotify affiche la liste complète avant votre accord</p></div>
           <button type="button" onClick={beginSpotifyConnection} disabled={busy} className="mt-7 inline-flex w-full items-center justify-center gap-3 bg-[#1ed760] px-5 py-3.5 font-bold text-[#071523] transition hover:bg-[#52e787] disabled:opacity-60"><Image src="/spotify12.png" alt="" width={22} height={22}/> {busy ? "Redirection vers Spotify…" : "Connecter Spotify"}</button>
+        </> : stage === "free" ? <>
+          <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Spotify Free est connecté.</h1>
+          <p className="mt-4 text-sm leading-6 text-[#aebbd0]">Vous pouvez utiliser Audiva avec votre compte Spotify gratuit. Certaines commandes de lecture intégrée dépendent toutefois de Spotify Premium et peuvent ne pas être disponibles avec votre forfait.</p>
+          <div className="mt-6 space-y-3 border border-white/10 bg-white/[.035] p-5 text-sm leading-6 text-[#d4deeb]">
+            <p className="font-bold text-white">Avec Spotify Free dans Audiva</p>
+            <p>• Retrouver votre profil, vos playlists, vos artistes suivis et les données Spotify autorisées.</p>
+            <p>• Découvrir des titres et organiser vos favoris et recommandations dans Audiva.</p>
+            <p>• Écouter les morceaux que Spotify permet de lire sur votre compte ou vos appareils.</p>
+            <p className="border-t border-white/10 pt-3 text-[#aebbd0]">Les commandes du lecteur intégré, le choix de morceaux à la demande et le contrôle de certains appareils peuvent nécessiter Premium. Audiva ne contourne pas ces restrictions.</p>
+          </div>
+          <button type="button" onClick={continueToAudiva} className="mt-7 inline-flex w-full items-center justify-center gap-2 bg-[#72eee7] px-5 py-3.5 font-bold text-[#061426] transition hover:bg-[#a6f6ef]">Continuer vers Audiva <HugeiconsIcon icon={ArrowRight01Icon} size={17}/></button>
         </> : <>
           <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Vos données Spotify, votre choix.</h1>
           <p className="mt-4 text-sm leading-6 text-[#aebbd0]">Pour relier votre compte, Audiva demande en une seule autorisation les accès Spotify nécessaires à l’affichage de votre profil, de vos titres et artistes favoris, de vos écoutes récentes, de vos playlists et de votre bibliothèque, ainsi qu’au contrôle de lecture compatible. Spotify affiche et valide la liste complète des autorisations.</p>

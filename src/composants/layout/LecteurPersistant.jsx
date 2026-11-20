@@ -14,13 +14,15 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, Album01Icon, ArrowDown01Icon, ArrowUp01Icon, BluetoothIcon, BluetoothNotConnectedIcon, Cancel01Icon, CastIcon, DeviceAccessIcon, FavouriteIcon, Mic01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, Queue01Icon, RepeatIcon, ShuffleIcon, Share01Icon, UserIcon, VolumeHighIcon, VolumeLowIcon, VolumeMute01Icon, MoreHorizontalIcon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { isLocalTrack, useLecteurControlsStore, useLecteurStore } from "@/domaines/lecteur/stores/lecteurStore";
 import { clearSpotifyPlayback, flushQueuedSpotifySeek, getSpotifyPlayback, getSpotifyRemoteDeviceId, noteSpotifyPlaybackState, registerSpotifyPlayback, setSpotifyRemoteDevice, setSpotifyRemoteVolume, updateSpotifyPlaybackDevice } from "@/domaines/lecteur/services/spotifyPlayback";
-import { connectSpotify, getSpotifyAccessToken, hasSpotifySession, searchSpotify, spotifyHasStreamingScope, spotifyItem, spotifyRequest } from "@/domaines/statistiques/services/spotify";
+import { connectSpotify, getSpotifyAccessToken, hasSpotifySession, isSpotifyNetworkError, searchSpotify, spotifyHasStreamingScope, spotifyItem, spotifyRequest } from "@/domaines/statistiques/services/spotify";
 import { useUiStore } from "@/stores/uiStore";
 import { acceptTrackDrag, takeTrackDrop } from "@/utilitaires/trackDrag";
 import { ElasticSlider } from "@/composants/ui/ElasticSlider";
 import { analyzeLocalTrack, buildTransitionPlan } from "@/domaines/lecteur/services/autoMixEngine";
 import { normalizeText } from "@/services/catalogue/normalisation";
 import SpotifyDevicePicker from "@/domaines/lecteur/composants/SpotifyDevicePicker";
+import { claimWelcomePromo, countPromoSong, promoEnabled } from "@/domaines/lecteur/services/audivaPromo";
+import { useAuthStore } from "@/domaines/authentification/stores/authStore";
 
 const bluetoothOutputPattern = /bluetooth|headphone|headset|airpod|wireless|écouteur|sony|jbl|bose|beats|soundcore|anker|marshall|wf-|wh-|buds/i;
 
@@ -44,6 +46,9 @@ export function LecteurPersistant() {
   const pathname = usePathname();
   const router = useRouter();
   const audioRef = useRef(null);
+  const promoAudioRef = useRef(null);
+  const promoContinuationRef = useRef(null);
+  const promoPendingRef = useRef(false);
   const transitionAudioRef = useRef(null);
   const transitionPlanRef = useRef(null);
   const transitionFrameRef = useRef(0);
@@ -74,6 +79,10 @@ export function LecteurPersistant() {
   const [remoteSpotifyDeviceId, setRemoteSpotifyDeviceId] = useState(null);
   const [queueTab, setQueueTab] = useState("queue");
   const [queueNotice, setQueueNotice] = useState("");
+  const [promoPlaying, setPromoPlaying] = useState(false);
+  const [promoTime, setPromoTime] = useState(0);
+  const [promoDuration, setPromoDuration] = useState(0);
+  const userId = useAuthStore(state => state.user?.id);
   const listened = useRef({ position: 0, wall: 0, id: null });
   const spotifyClock = useRef({ position: 0, wall: 0, duration: 0, trackId: null, playing: false, lastUiUpdate: 0 });
   const cancelAutoMix = useCallback(({ stopSecondary = true } = {}) => {
@@ -167,9 +176,52 @@ export function LecteurPersistant() {
     if (locallyEndedTrackRef.current === activeTrack.id) return;
     locallyEndedTrackRef.current = activeTrack.id;
     useIntelligenceStore.getState().finish(true);
-    state.handleTrackEnd();
+    if (countPromoSong()) startPromo(() => state.handleTrackEnd());
+    else state.handleTrackEnd();
   };
   const { currentTrack, queue, currentIndex, upNextQueue, queueSourceName, recentTracks, isPlaying, volume, isMuted, isShuffled, repeatMode, lyricsOpen, queueOpen, likedTrackIds, autoMixEnabled, autoMixMode, autoMixIntensity, autoMixBeatmatching, autoMixKeepEnds, play, pause, setCurrentTime, setDuration, setVolume, toggleMute, toggleShuffle, cycleRepeatMode, toggleLyrics, toggleQueue, toggleLike, nextTrack, previousTrack, handleTrackEnd, setCurrentTrack, removeFromQueue, removeUpNext, moveQueueItem, moveUpNext, playNext } = useLecteurControlsStore();
+  const startPromo = useCallback(async (continuation = null) => {
+    if (!promoEnabled()) { continuation?.(); return false; }
+    const audio = promoAudioRef.current;
+    if (!audio) { continuation?.(); return false; }
+    promoContinuationRef.current = continuation;
+    audio.currentTime = 0;
+    try {
+      await audio.play();
+      promoPendingRef.current = false;
+      setPromoPlaying(true);
+      return true;
+    } catch {
+      // Browsers can deny autoplay until a user gesture; keep the continuation and retry on input.
+      promoPendingRef.current = true;
+      return false;
+    }
+  }, []);
+  const finishPromo = useCallback(() => {
+    setPromoPlaying(false);
+    promoPendingRef.current = false;
+    const continuation = promoContinuationRef.current;
+    promoContinuationRef.current = null;
+    continuation?.();
+  }, []);
+  useEffect(() => {
+    if (!userId || !claimWelcomePromo(userId)) return;
+    const timer = window.setTimeout(() => { startPromo(); }, 500);
+    return () => window.clearTimeout(timer);
+  }, [userId, startPromo]);
+  useEffect(() => {
+    const retry = () => {
+      if (!promoPendingRef.current || !promoEnabled()) return;
+      startPromo(promoContinuationRef.current);
+    };
+    const onSettings = () => {
+      if (!promoEnabled()) { promoAudioRef.current?.pause(); promoPendingRef.current = false; promoContinuationRef.current?.(); promoContinuationRef.current = null; setPromoPlaying(false); }
+    };
+    window.addEventListener("pointerdown", retry, { once: true, capture: true });
+    window.addEventListener("keydown", retry, { once: true, capture: true });
+    window.addEventListener("audiva-promo-settings-changed", onSettings);
+    return () => { window.removeEventListener("pointerdown", retry, true); window.removeEventListener("keydown", retry, true); window.removeEventListener("audiva-promo-settings-changed", onSettings); };
+  }, [startPromo]);
   const finishSpotifyTrack = useCallback((trackId, uri) => {
     const store = useLecteurStore.getState();
     if (store.currentTrack?.provider !== "spotify" || store.currentTrack.providerId !== trackId || spotifyEndedTrackRef.current === trackId) return;
@@ -180,9 +232,12 @@ export function LecteurPersistant() {
       const deviceId = playback.remoteDeviceId || playback.deviceId;
       if (deviceId && uri) spotifyRequest(`me/player/play?device_id=${encodeURIComponent(deviceId)}`, { method: "PUT", body: { uris: [uri] } }).catch(error => setQueueNotice(error.message));
     } else {
-      store.handleTrackEnd();
+      if (countPromoSong()) {
+        store.pause();
+        startPromo(() => useLecteurStore.getState().handleTrackEnd());
+      } else store.handleTrackEnd();
     }
-  }, [setQueueNotice]);
+  }, [setQueueNotice, startPromo]);
   useEffect(()=>{if(!queueNotice||spotifyNeedsConnection)return;if(currentTrack?.provider==="spotify"&&!isPlaying)return;const timer=setTimeout(()=>setQueueNotice(''),3500);return()=>clearTimeout(timer);},[queueNotice,spotifyNeedsConnection,currentTrack?.provider,isPlaying]);
   const nextAutoMixTrack = useLecteurStore(state => state.peekAutoMixTrack());
   useEffect(() => {
@@ -357,6 +412,11 @@ export function LecteurPersistant() {
     const player = new window.Spotify.Player({
       name: "Audiva",
       getOAuthToken: (callback) => getSpotifyAccessToken().then(callback).catch((error) => {
+        if (isSpotifyNetworkError(error)) {
+          setSpotifyNeedsConnection(false);
+          setQueueNotice("Connexion Internet interrompue. Votre session Spotify est conservée ; réessayez quand le réseau revient.");
+          return;
+        }
         setSpotifyNeedsConnection(true);
         setQueueNotice("Votre autorisation de lecture a expiré. Reconnectez votre compte pour reprendre.");
       }),
@@ -436,6 +496,11 @@ export function LecteurPersistant() {
     });
     player.addListener("authentication_error", () => {
       if (getSpotifyRemoteDeviceId()) return;
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setSpotifyNeedsConnection(false);
+        setQueueNotice("Connexion Internet interrompue. Votre session Spotify est conservée ; la lecture reprendra après reconnexion.");
+        return;
+      }
       setSpotifyNeedsConnection(true);
       setSpotifyReady(false);
       useLecteurStore.getState().pause();
@@ -466,6 +531,23 @@ export function LecteurPersistant() {
       if (!connected && !getSpotifyRemoteDeviceId()) setQueueNotice("Impossible de démarrer le lecteur intégré.");
     }).catch(() => { if (!getSpotifyRemoteDeviceId()) setQueueNotice("Impossible de démarrer le lecteur intégré."); });
   }, [finishSpotifyTrack, setQueueNotice]);
+  useEffect(() => {
+    const onOffline = () => {
+      if (useLecteurStore.getState().currentTrack?.provider === "spotify") {
+        setSpotifyNeedsConnection(false);
+        setQueueNotice("Vous êtes hors ligne. Votre session Spotify est conservée ; les commandes reprendront avec le réseau.");
+      }
+    };
+    const onOnline = () => {
+      if (!hasSpotifySession()) return;
+      setSpotifyNeedsConnection(false);
+      setQueueNotice("");
+      spotifyPlayerRef.current?.connect?.().catch(() => {});
+    };
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    return () => { window.removeEventListener("offline", onOffline); window.removeEventListener("online", onOnline); };
+  }, [setQueueNotice]);
   useEffect(() => {
     const initializeTimer = window.setTimeout(() => {
       setSpotifySdkEnabled(Boolean(hasSpotifySession() && spotifyHasStreamingScope()));
@@ -1021,7 +1103,7 @@ export function LecteurPersistant() {
     return () => window.removeEventListener("audiva-cast-request", requestCast);
   }, [chooseCastDevice]);
 
-  return <>{!publicRoute && <Script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" strategy="afterInteractive" onReady={initializeCastSdk} onError={() => setCastSdkReady(false)} />}{spotifySdkEnabled && <Script src="https://sdk.scdn.co/spotify-player.js" strategy="afterInteractive" onReady={initializeSpotifySdk} onError={() => setQueueNotice("Le lecteur intégré n’a pas pu être chargé.")} />}<video data-audiva-media playsInline x-webkit-airplay="allow" ref={audioRef} className="audiva-persistent-media" style={videoRect && isLocalVideoTrack ? {position:"fixed",...videoRect,zIndex:20,objectFit:"contain",background:"#040609",borderRadius:videoRect.borderRadius} : {position:"fixed",width:1,height:1,opacity:0,pointerEvents:"none"}} src={isLocalTrack(track) ? track.streamUrl : undefined} preload={isLocalTrack(track) ? (isLocalVideoTrack ? "metadata" : "auto") : "none"} onPlaying={() => { const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { handoff.element?.pause(); handoff.element?.removeAttribute("src"); handoff.element?.load(); transitionHandoffRef.current = null; } useIntelligenceStore.getState().start(track,audioRef.current?.currentTime || 0); }} onTimeUpdate={handleAudioTimeUpdate} onSeeking={() => { listened.current.wall = 0; if (transitionStartedRef.current) cancelAutoMix(); }} onPause={() => { listened.current.wall = 0; }} onWaiting={() => { listened.current.wall = 0; }} onLoadedMetadata={(event) => { const audio = event.currentTarget; setQueueNotice(""); setDuration(audio.duration); const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { audio.currentTime = Math.min(handoff.time, Number.isFinite(audio.duration) ? audio.duration : handoff.time); return; } const savedTime = useLecteurStore.getState().currentTime; if (savedTime > 0) audio.currentTime = Math.min(savedTime, Number.isFinite(audio.duration) ? audio.duration : savedTime); }} onError={() => { if (isLocalTrack(track) && track.streamUrl) { transitionHandoffRef.current?.element?.pause(); transitionHandoffRef.current = null; pause(); } }} onEnded={handleLocalMediaEnded} />
+  return <><audio ref={promoAudioRef} src="/voix/voice_preview_elisa%20-%20dynamic%20french.mp3" preload="auto" onLoadedMetadata={event => setPromoDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)} onTimeUpdate={event => setPromoTime(event.currentTarget.currentTime || 0)} onEnded={finishPromo} onError={() => { if (promoContinuationRef.current) finishPromo(); }} aria-label="Message audio Audiva" />{!publicRoute && <Script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" strategy="afterInteractive" onReady={initializeCastSdk} onError={() => setCastSdkReady(false)} />}{spotifySdkEnabled && <Script src="https://sdk.scdn.co/spotify-player.js" strategy="afterInteractive" onReady={initializeSpotifySdk} onError={() => setQueueNotice("Le lecteur intégré n’a pas pu être chargé.")} />}<video data-audiva-media playsInline x-webkit-airplay="allow" ref={audioRef} className="audiva-persistent-media" style={videoRect && isLocalVideoTrack ? {position:"fixed",...videoRect,zIndex:20,objectFit:"contain",background:"#040609",borderRadius:videoRect.borderRadius} : {position:"fixed",width:1,height:1,opacity:0,pointerEvents:"none"}} src={isLocalTrack(track) ? track.streamUrl : undefined} preload={isLocalTrack(track) ? (isLocalVideoTrack ? "metadata" : "auto") : "none"} onPlaying={() => { const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { handoff.element?.pause(); handoff.element?.removeAttribute("src"); handoff.element?.load(); transitionHandoffRef.current = null; } useIntelligenceStore.getState().start(track,audioRef.current?.currentTime || 0); }} onTimeUpdate={handleAudioTimeUpdate} onSeeking={() => { listened.current.wall = 0; if (transitionStartedRef.current) cancelAutoMix(); }} onPause={() => { listened.current.wall = 0; }} onWaiting={() => { listened.current.wall = 0; }} onLoadedMetadata={(event) => { const audio = event.currentTarget; setQueueNotice(""); setDuration(audio.duration); const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { audio.currentTime = Math.min(handoff.time, Number.isFinite(audio.duration) ? audio.duration : handoff.time); return; } const savedTime = useLecteurStore.getState().currentTime; if (savedTime > 0) audio.currentTime = Math.min(savedTime, Number.isFinite(audio.duration) ? audio.duration : savedTime); }} onError={() => { if (isLocalTrack(track) && track.streamUrl) { transitionHandoffRef.current?.element?.pause(); transitionHandoffRef.current = null; pause(); } }} onEnded={handleLocalMediaEnded} />
     {!publicRoute && !playerVisible && <button className="audiva-player-restore" style={restorePosition ? { left: restorePosition.left, top: restorePosition.top, right: "auto", bottom: "auto" } : undefined} onPointerDown={beginRestoreDrag} onPointerMove={moveRestoreDrag} onPointerUp={endRestoreDrag} onPointerCancel={endRestoreDrag} onClick={() => { if (restoreSuppressClickRef.current) { restoreSuppressClickRef.current = false; return; } setPlayerVisible(true); }} aria-label="Afficher le lecteur · faire glisser pour déplacer">♫ <span>{track.title}</span> ↑</button>}
     {!publicRoute && playerVisible && <>
     {queueNotice && !queueOpen && <div role="status" className="audiva-player-notice fixed bottom-24 right-3 z-[80] flex max-w-[min(480px,calc(100vw-24px))] items-center justify-between gap-3 rounded-2xl border border-[#76eee9]/30 bg-[#112139] px-4 py-3 text-sm font-semibold text-[#c8fffb] shadow-xl sm:right-5"><span>{queueNotice}{spotifyNeedsConnection && <button type="button" className="ml-3 font-bold text-[#a6f6ef] underline underline-offset-2" onClick={() => connectSpotify({ returnTo: `${pathname}${window.location.search}`, resumePlayback: true }).catch((error) => setQueueNotice(error.message))}>Réassocier mon compte</button>}</span><button type="button" onClick={() => setQueueNotice("")} aria-label="Fermer le message du lecteur" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-white/10"><HugeiconsIcon icon={Cancel01Icon} size={16}/></button></div>}
@@ -1045,14 +1127,14 @@ export function LecteurPersistant() {
         {/* Left: Track Info */}
         <div className="flex min-w-0 items-center gap-3 sm:w-[260px] lg:w-[280px] shrink-0">
           <Link href="/lecteur" className="group relative h-13 w-13 shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-md">
-            <PochetteImage unoptimized src={cover} alt={track.title} fill sizes="56px" className="object-cover transition duration-300 group-hover:scale-105" />
+            <PochetteImage unoptimized src={promoPlaying ? "/logoAudiva3.png" : cover} alt={promoPlaying ? "Publicité Audiva" : track.title} fill sizes="56px" className="object-cover transition duration-300 group-hover:scale-105" />
           </Link>
           <div className="min-w-0 flex-1">
             <Link href="/lecteur" className="block truncate text-sm font-bold text-white tracking-tight hover:underline">
-              {track.title}
+              {promoPlaying ? "Un message d’Audiva" : track.title}
             </Link>
             <p className="truncate text-xs font-medium text-[#8c8d99] mt-0.5">
-              {track.artist}
+              {promoPlaying ? "Publicité · Audiva" : track.artist}
             </p>
           </div>
           <button
@@ -1134,7 +1216,7 @@ export function LecteurPersistant() {
           </div>
 
           {/* Progress Row: [ 0:32 ] [================== ElasticSlider ==================] [ -2:27 ] */}
-          <PlayerProgress audioRef={audioRef} />
+          <PlayerProgress audioRef={audioRef} currentTimeOverride={promoPlaying ? promoTime : null} durationOverride={promoPlaying ? promoDuration : null} disabled={promoPlaying} />
         </div>
 
         {/* Right: Volume & Utilities */}
@@ -1225,7 +1307,7 @@ export function LecteurPersistant() {
 
       {/* Mobile layout */}
       <div className="sm:hidden flex flex-col gap-2">
-        <PlayerProgress audioRef={audioRef} mobile />
+        <PlayerProgress audioRef={audioRef} mobile currentTimeOverride={promoPlaying ? promoTime : null} durationOverride={promoPlaying ? promoDuration : null} disabled={promoPlaying} />
 
         <div className="flex items-center gap-3 px-1 text-[#91a0bd]" aria-label="Volume mobile">
           <button type="button" onClick={toggleMute} className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-white/10" aria-label={isMuted ? "Réactiver le son" : "Couper le son"}><HugeiconsIcon icon={isMuted ? VolumeMute01Icon : VolumeLowIcon} size={17} /></button>
@@ -1239,11 +1321,11 @@ export function LecteurPersistant() {
         <div className="flex items-center justify-between gap-2">
           <Link href="/lecteur" className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-sm">
-              <PochetteImage unoptimized src={cover} alt={track.title} fill sizes="44px" className="object-cover" />
+              <PochetteImage unoptimized src={promoPlaying ? "/logoAudiva3.png" : cover} alt={promoPlaying ? "Publicité Audiva" : track.title} fill sizes="44px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-white">{track.title}</p>
-              <p className="truncate text-[11px] font-medium text-[#8c8d99]">{track.artist}</p>
+              <p className="truncate text-xs font-bold text-white">{promoPlaying ? "Un message d’Audiva" : track.title}</p>
+              <p className="truncate text-[11px] font-medium text-[#8c8d99]">{promoPlaying ? "Publicité · Audiva" : track.artist}</p>
             </div>
           </Link>
 
@@ -1304,19 +1386,22 @@ export function LecteurPersistant() {
     </>;
 }
 
-function PlayerProgress({ audioRef, mobile = false }) {
-  const currentTime = useLecteurStore((state) => state.currentTime);
-  const duration = useLecteurStore((state) => state.duration);
+function PlayerProgress({ audioRef, mobile = false, currentTimeOverride = null, durationOverride = null, disabled = false }) {
+  const storedCurrentTime = useLecteurStore((state) => state.currentTime);
+  const storedDuration = useLecteurStore((state) => state.duration);
+  const currentTime = currentTimeOverride ?? storedCurrentTime;
+  const duration = durationOverride ?? storedDuration;
   const seek = useLecteurStore((state) => state.seek);
   const formatTime = (value = 0) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
   const seekTo = (value) => {
+    if (disabled) return;
     const track = useLecteurStore.getState().currentTrack;
     if (isLocalTrack(track) && audioRef.current && Number.isFinite(audioRef.current.duration)) audioRef.current.currentTime = value;
     seek(value);
   };
   return <div className={`flex w-full items-center ${mobile ? "gap-2.5" : "gap-3"}`}>
     <span className={`${mobile ? "text-[10px]" : "w-10 text-[11px] text-right"} font-semibold tabular-nums text-[#8c8d99] shrink-0`}>{formatTime(currentTime)}</span>
-    <div className="flex-1 min-w-0"><ElasticSlider ariaLabel="Progression du morceau" value={currentTime} startingValue={0} maxValue={duration || 100} stepSize={0.1} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={formatTime} jumpToClick thumb thickness={mobile ? 4 : 5} activeThickness={mobile ? 7 : 9} rangeColor="#76eee9" trackColor="rgba(255, 255, 255, 0.14)" className="w-full" style={{ width: "100%" }} onChange={seekTo} onChangeEnd={seekTo} /></div>
+    <div className="flex-1 min-w-0"><ElasticSlider ariaLabel={disabled ? "Progression du message audio Audiva" : "Progression du morceau"} value={currentTime} startingValue={0} maxValue={duration || 100} stepSize={0.1} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={formatTime} jumpToClick={!disabled} thumb thickness={mobile ? 4 : 5} activeThickness={mobile ? 7 : 9} rangeColor={disabled ? "#1ed760" : "#76eee9"} trackColor="rgba(255, 255, 255, 0.14)" className="w-full" style={{ width: "100%", pointerEvents: disabled ? "none" : undefined, opacity: disabled ? 0.92 : 1 }} onChange={seekTo} onChangeEnd={seekTo} /></div>
     <span className={`${mobile ? "text-[10px]" : "w-10 text-[11px]"} text-left font-semibold tabular-nums text-[#8c8d99] shrink-0`}>{formatTime(duration)}</span>
   </div>;
 }
