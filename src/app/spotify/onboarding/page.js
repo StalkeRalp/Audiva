@@ -29,7 +29,14 @@ export default function SpotifyOnboardingPage() {
       if (active) setNext(destination);
       if (!isSupabaseConfigured) { if (active) { setError("Supabase n’est pas configuré pour cette session."); setStage("connect"); } return; }
       const client = getSupabaseBrowserClient();
-      const { data: { session } } = await client.auth.getSession();
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError) {
+        if (active) {
+          setError("Audiva n’arrive pas à vérifier votre session pour le moment. Vérifiez votre connexion puis réessayez.");
+          setStage("session-error");
+        }
+        return;
+      }
       if (!session?.user) {
         const onboardingPath = `/spotify/onboarding?next=${encodeURIComponent(destination)}`;
         router.replace(`/authentification/connexion?next=${encodeURIComponent(onboardingPath)}`);
@@ -125,7 +132,12 @@ export default function SpotifyOnboardingPage() {
       <div className="relative z-10 w-full max-w-[470px]">
         <AuthBrand className="mx-auto mb-4 h-auto w-36 sm:mx-0 sm:w-40" />
         <p className="text-[10px] font-semibold uppercase tracking-[.28em] text-[#8ba2bb]">VOTRE MUSIQUE, DANS AUDIVA</p>
-        {stage === "checking" ? <><h1 className="mt-5 text-3xl font-bold">Préparation de votre espace…</h1><p className="mt-3 text-sm text-[#aebbd0]">Nous vérifions votre connexion Spotify.</p></> : stage === "connect" ? <>
+        {stage === "checking" ? <><h1 className="mt-5 text-3xl font-bold">Préparation de votre espace…</h1><p className="mt-3 text-sm text-[#aebbd0]">Nous vérifions votre connexion Spotify.</p></> : stage === "session-error" ? <>
+          <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Connexion momentanément indisponible.</h1>
+          <p className="mt-4 text-sm leading-6 text-[#aebbd0]">Votre session n’a pas été supprimée. Audiva n’a simplement pas pu la vérifier auprès de Supabase.</p>
+          <button type="button" onClick={() => window.location.reload()} className="mt-7 inline-flex w-full items-center justify-center bg-[#72eee7] px-5 py-3.5 font-bold text-[#061426] transition hover:bg-[#a6f6ef]">Réessayer</button>
+          <a href="/authentification/connexion" className="mt-4 block text-center text-sm text-[#a6f6ef] hover:text-white">Retour à la connexion</a>
+        </> : stage === "connect" ? <>
           <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Retrouvez votre Spotify dans Audiva.</h1>
           <p className="mt-4 text-sm leading-6 text-[#aebbd0]">Connectez Spotify une fois pour retrouver vos titres, artistes, playlists et recommandations personnalisées ici, dans votre application.</p>
           <div className="mt-6 space-y-3 text-sm text-[#c6d2e3]"><p className="flex items-center gap-3"><HugeiconsIcon icon={MusicNote01Icon} size={18} className="text-[#72eee7]"/>Profil, titres et artistes favoris, écoutes récentes</p><p className="flex items-center gap-3"><HugeiconsIcon icon={MusicNote01Icon} size={18} className="text-[#72eee7]"/>Playlists, bibliothèque et artistes suivis</p><p className="flex items-center gap-3"><HugeiconsIcon icon={HeadphonesIcon} size={18} className="text-[#72eee7]"/>Fonctions de lecture selon les droits de votre compte Spotify</p><p className="flex items-center gap-3"><HugeiconsIcon icon={Shield01Icon} size={18} className="text-[#72eee7]"/>Spotify affiche la liste complète avant votre accord</p></div>

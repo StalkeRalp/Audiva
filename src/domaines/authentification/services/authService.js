@@ -19,17 +19,44 @@ function client() {
   return getSupabaseBrowserClient();
 }
 
-function authCallbackOrigin() {
-  const current = window.location.origin;
-  const isLoopback = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  if (isLoopback) return current;
+function configuredSiteOrigin() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL || (window.location.hostname.endsWith(".vercel.app") ? "https://audiva-tau.vercel.app" : "");
-  if (!configured) return current;
+  if (!configured) return "";
   try {
-    const canonical = new URL(configured);
-    if (canonical.protocol === "https:") return canonical.origin;
-  } catch { /* Fall back to the current origin when the public URL is unset or malformed. */ }
-  return current;
+    const url = new URL(configured);
+    if (url.protocol === "https:" || ["localhost", "127.0.0.1"].includes(url.hostname)) return url.origin;
+  } catch { /* Ignore malformed public configuration and stay on the current origin. */ }
+  return "";
+}
+
+function isLoopbackHost(hostname = window.location.hostname) {
+  return ["localhost", "127.0.0.1"].includes(hostname);
+}
+
+/**
+ * PKCE verifier cookies are scoped to the origin that starts OAuth. If a Vercel
+ * preview is protected, move the browser to the public site BEFORE starting the
+ * flow; sending only the callback to another host loses the verifier/session.
+ */
+export function moveAuthFlowToCanonicalSite() {
+  const current = new URL(window.location.href);
+  const canonical = configuredSiteOrigin();
+  if (isLoopbackHost(current.hostname) || !current.hostname.endsWith(".vercel.app") || !canonical || current.origin === canonical) return false;
+  const destination = new URL(`${current.pathname}${current.search}${current.hash}`, canonical);
+  destination.searchParams.set("theme", document.documentElement.dataset.theme === "apple" ? "apple" : "audiva");
+  window.location.replace(destination.href);
+  return true;
+}
+
+function authCallbackOrigin() {
+  if (isLoopbackHost()) return window.location.origin;
+  // OAuth callbacks must use the same origin that created the PKCE verifier.
+  return window.location.origin;
+}
+
+function authEmailRedirectOrigin() {
+  if (isLoopbackHost()) return window.location.origin;
+  return configuredSiteOrigin() || window.location.origin;
 }
 
 export async function loginWithEmail(email, password) {
@@ -43,9 +70,12 @@ export async function loginWithEmail(email, password) {
 }
 
 export async function registerWithEmail({ email, password, displayName, redirectPath = "/spotify/onboarding" }) {
+  const safeRedirectPath = redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/spotify/onboarding";
+  const callback = new URL("/auth/callback", authEmailRedirectOrigin());
+  callback.searchParams.set("next", safeRedirectPath);
   const { data, error } = await client().auth.signUp({
     email: email.trim(), password,
-    options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectPath)}`, data: { display_name: displayName.trim() } },
+    options: { emailRedirectTo: callback.toString(), data: { display_name: displayName.trim() } },
   });
   if (error) throw error;
   if (data.session && !isEmailVerified(data.user)) {
@@ -71,8 +101,9 @@ export async function resendSignupOtp(email) {
 }
 
 export async function signInWithGoogle(redirectPath = "/spotify/onboarding") {
+  if (moveAuthFlowToCanonicalSite()) return null;
   const callback = new URL("/auth/callback", authCallbackOrigin());
-  callback.searchParams.set("next", redirectPath);
+  callback.searchParams.set("next", redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/spotify/onboarding");
   callback.searchParams.set("theme", document.documentElement.dataset.theme === "apple" ? "apple" : "audiva");
   const { data, error } = await client().auth.signInWithOAuth({
     provider: "google",
@@ -85,18 +116,23 @@ export async function signInWithGoogle(redirectPath = "/spotify/onboarding") {
 }
 
 export async function signInWithSpotify(redirectPath = "/spotify/onboarding") {
+  if (moveAuthFlowToCanonicalSite()) return null;
   const safePath = redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/spotify/onboarding";
+  const callback = new URL("/auth/callback", authCallbackOrigin());
+  callback.searchParams.set("next", safePath);
   const { data, error } = await client().auth.signInWithOAuth({
     provider: "spotify",
-    options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safePath)}`, scopes: spotifyOAuthScopes },
+    options: { redirectTo: callback.toString(), scopes: spotifyOAuthScopes },
   });
   if (error) throw error;
   return data;
 }
 
 export async function requestPasswordReset(email) {
+  const callback = new URL("/auth/callback", authEmailRedirectOrigin());
+  callback.searchParams.set("next", "/authentification/reinitialiser");
   const { error } = await client().auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: `${window.location.origin}/auth/callback?next=/authentification/reinitialiser`,
+    redirectTo: callback.toString(),
   });
   if (error) throw error;
 }

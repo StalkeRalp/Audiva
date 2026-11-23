@@ -60,6 +60,20 @@ let tokenRefreshPromise = null;
 
 export async function authorizeSpotify({ returnTo, resumePlayback = false, skipLocalRedirect = false, expectedUserId } = {}) {
   const destination = safeReturnTo(returnTo || `${location.pathname}${location.search}`);
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL || (location.hostname.endsWith(".vercel.app") ? "https://audiva-tau.vercel.app" : "");
+  if (location.hostname.endsWith(".vercel.app") && configuredSite) {
+    try {
+      const canonical = new URL(configuredSite);
+      if (canonical.protocol === "https:" && canonical.origin !== location.origin) {
+        const canonicalUrl = new URL(`${location.pathname}${location.search}`, canonical.origin);
+        canonicalUrl.searchParams.set("next", destination);
+        if (resumePlayback) canonicalUrl.searchParams.set("resume", "1");
+        if (expectedUserId) canonicalUrl.searchParams.set("audivaUserId", expectedUserId);
+        location.replace(canonicalUrl.href);
+        return;
+      }
+    } catch { /* Keep the current origin if the public URL is malformed. */ }
+  }
   if (location.hostname === "localhost" && !skipLocalRedirect) {
     const connectUrl = new URL("/spotify/connect", location.href);
     connectUrl.hostname = "127.0.0.1";
