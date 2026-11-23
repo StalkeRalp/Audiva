@@ -766,3 +766,24 @@ html[data-theme="apple"] .spotify-devices-error{color:#9e263b}
 .audiva-share-dialog .audiva-share-actions button:first-child{border-color:#087f85!important;background:#087f85!important;color:#fff!important}
 .audiva-share-dialog .audiva-share-actions button:first-child:hover:not(:disabled){border-color:#076d72!important;background:#076d72!important;color:#fff!important}
 .audiva-share-dialog .audiva-share-actions button+button{border-color:#d1d9e2!important;background:#edf0f4!important;color:#263244!important}
+
+/* The share-card shortcut in the player toolbar matches the neighboring icons. */
+.now-playing__tools>button.audiva-share-trigger,
+.now-playing__tools>button.audiva-share-trigger:hover{
+  border-color:transparent!important;
+  background:transparent!important;
+  color:#465161!important;
+  box-shadow:none!important;
+}
+.now-playing__tools>button.audiva-share-trigger svg{color:inherit!important}
+.now-playing__header>.audiva-share-trigger,
+.now-playing__header>.audiva-share-trigger:hover{
+  border:1px solid rgb(255 255 255 / .12)!important;
+  border-radius:50%!important;
+  background:rgb(255 255 255 / .065)!important;
+  color:rgb(241 245 255 / .75)!important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .07)!important;
+  backdrop-filter:blur(20px);
+}
+.now-playing__header>.audiva-share-trigger:hover{background:rgb(255 255 255 / .09)!important;color:rgb(241 245 255 / .75)!important}
+.now-playing__header>.audiva-share-trigger svg{color:inherit!important}

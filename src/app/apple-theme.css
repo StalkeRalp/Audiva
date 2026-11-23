@@ -1711,7 +1711,6 @@ html[data-theme="apple"] .audiva-bibliotheque .library-track-menu [role="menuite
 
 /* Share controls keep one fixed, high-contrast palette in both app themes. */
 html[data-theme="apple"] body .music-intelligence .mi-share-trigger,
-html[data-theme="apple"] body .audiva-share-trigger,
 html[data-theme="apple"] body .music-intelligence .mi-share-actions button:first-child,
 html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button:first-child{
   border-color:#087f85!important;
@@ -1719,22 +1718,49 @@ html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button:
   color:#fff!important;
 }
 html[data-theme="apple"] body .music-intelligence .mi-share-trigger:hover,
-html[data-theme="apple"] body .audiva-share-trigger:hover,
 html[data-theme="apple"] body .music-intelligence .mi-share-actions button:first-child:hover:not(:disabled),
 html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button:first-child:hover:not(:disabled){
   border-color:#076d72!important;
   background:#076d72!important;
   color:#fff!important;
 }
-html[data-theme="apple"] body .music-intelligence .mi-share-trigger svg,
-html[data-theme="apple"] body .audiva-share-trigger svg,
-html[data-theme="apple"] body .music-intelligence .mi-share-actions button:first-child svg,
-html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button:first-child svg{color:#fff!important}
 html[data-theme="apple"] body .music-intelligence .mi-share-actions button+button,
 html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button+button{
   border-color:#d1d9e2!important;
   background:#edf0f4!important;
   color:#263244!important;
 }
+
+/* Never tint the player's share-card shortcut; keep it like the other toolbar icons. */
+html[data-theme="apple"] body .now-playing__tools>button.audiva-share-trigger,
+html[data-theme="apple"] body .now-playing__tools>button.audiva-share-trigger:hover{
+  border-color:transparent!important;
+  background:transparent!important;
+  color:#465161!important;
+  box-shadow:none!important;
+}
+html[data-theme="apple"] body .now-playing__tools>button.audiva-share-trigger svg{color:inherit!important}
+html[data-theme="apple"] body .now-playing__header>.audiva-share-trigger,
+html[data-theme="apple"] body .now-playing__header>.audiva-share-trigger:hover{
+  border:1px solid #d6dbe3!important;
+  border-radius:50%!important;
+  background:#ffffffd9!important;
+  color:#28313e!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(20px);
+}
+html[data-theme="apple"] body .now-playing__header>.audiva-share-trigger:hover{background:#edf0f4!important;color:#28313e!important}
+html[data-theme="apple"] body .now-playing__header>.audiva-share-trigger svg{color:inherit!important}
+
+/* Installation status follows the Apple light surface and contrast. */
+html[data-theme="apple"] body .audiva-pwa-notice{
+  border-color:#d9dde4!important;
+  background:#f7f8fa!important;
+  color:#202630!important;
+  box-shadow:0 18px 48px rgb(25 35 50 / .18)!important;
+}
+html[data-theme="apple"] body .audiva-pwa-notice-icon{color:#303946!important}
+html[data-theme="apple"] body .audiva-pwa-notice-close{color:#596270!important}
+html[data-theme="apple"] body .audiva-pwa-notice-close:hover{background:#e9ecf1!important;color:#202630!important}
 html[data-theme="apple"] body .music-intelligence .mi-share-actions button+button svg,
 html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button+button svg{color:#263244!important}

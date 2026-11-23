@@ -39,6 +39,7 @@ const geologica = localFont({
 export const metadata = {
   title: "Audiva",
   description: "Lecteur musical intelligent avec bibliothèque locale, streaming et communauté.",
+  icons: { apple: "/icons/audiva-192.png" },
 };
 
 export default async function RootLayout({ children }) {
@@ -47,6 +48,13 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="fr" data-theme={initialTheme} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${limelight.variable} ${geologica.variable} h-full antialiased`}>
       <head>
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Audiva" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="theme-color" content="#060b18" />
+        <link rel="apple-touch-icon" href="/icons/audiva-192.png" />
+        <script dangerouslySetInnerHTML={{ __html: `window.__audivaInstallPrompt=null;window.__audivaInstalled=false;window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();window.__audivaInstallPrompt=event;window.dispatchEvent(new Event("audiva-install-available"));});window.addEventListener("appinstalled",function(){window.__audivaInstallPrompt=null;window.__audivaInstalled=true;});` }} />
         <script dangerouslySetInnerHTML={{ __html: `try { var savedTheme = localStorage.getItem("audiva-color-theme"); if (savedTheme === "apple" || (!savedTheme && document.cookie.split("; ").includes("audiva-color-theme=apple"))) document.documentElement.dataset.theme = "apple"; else document.documentElement.dataset.theme = "audiva"; } catch {}` }} />
         <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
       </head>
