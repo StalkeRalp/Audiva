@@ -759,3 +759,10 @@ html[data-theme="apple"] .spotify-device-status.is-active,html[data-theme="apple
 html[data-theme="apple"] .spotify-devices-footer button{border-color:#a8d3cf}
 html[data-theme="apple"] .spotify-devices-error{color:#9e263b}
 @media(max-width:639px){.spotify-devices-dialog{max-height:76dvh}.spotify-devices-content{max-height:48dvh}.spotify-devices-footer p{max-width:190px}}
+
+/* Share actions keep the same colors and readable labels in every theme. */
+.audiva-share-trigger{border-color:#087f85!important;background:#087f85!important;color:#fff!important}
+.audiva-share-trigger:hover{border-color:#076d72!important;background:#076d72!important;color:#fff!important}
+.audiva-share-dialog .audiva-share-actions button:first-child{border-color:#087f85!important;background:#087f85!important;color:#fff!important}
+.audiva-share-dialog .audiva-share-actions button:first-child:hover:not(:disabled){border-color:#076d72!important;background:#076d72!important;color:#fff!important}
+.audiva-share-dialog .audiva-share-actions button+button{border-color:#d1d9e2!important;background:#edf0f4!important;color:#263244!important}

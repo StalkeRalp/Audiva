@@ -139,3 +139,10 @@
 .mi-header-artist .mi-spotify-photo-source:hover{text-decoration:underline}
 .mi-share-source{display:inline-flex;align-items:center;margin:4px 0;color:#13818a;font-size:12px;font-weight:600;text-decoration:none}
 .mi-share-source:hover{text-decoration:underline}
+
+/* Stable, high-contrast share controls across Audiva and Apple themes. */
+.mi-share-trigger{border-color:#087f85!important;background:#087f85!important;color:#fff!important}
+.mi-share-trigger:hover{background:#076d72!important;color:#fff!important}
+.mi-share-actions button:first-child{border-color:#087f85!important;background:#087f85!important;color:#fff!important}
+.mi-share-actions button:first-child:hover:not(:disabled){background:#076d72!important;color:#fff!important}
+.mi-share-actions button+button{border-color:#d1d9e2!important;background:#edf0f4!important;color:#263244!important}
