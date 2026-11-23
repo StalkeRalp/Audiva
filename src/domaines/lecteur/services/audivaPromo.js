@@ -2,6 +2,25 @@ const ENABLED_KEY = "audiva-promo-enabled";
 const COUNT_KEY = "audiva-promo-song-count";
 const WELCOME_KEY = "audiva-promo-welcome-user";
 
+let playbackSnapshot = Object.freeze({ playing: false, currentTime: 0, duration: 0 });
+const playbackListeners = new Set();
+
+export function getPromoPlaybackSnapshot() {
+  return playbackSnapshot;
+}
+
+export function subscribePromoPlayback(listener) {
+  playbackListeners.add(listener);
+  return () => playbackListeners.delete(listener);
+}
+
+export function updatePromoPlayback(patch) {
+  const next = { ...playbackSnapshot, ...patch };
+  if (next.playing === playbackSnapshot.playing && next.currentTime === playbackSnapshot.currentTime && next.duration === playbackSnapshot.duration) return;
+  playbackSnapshot = Object.freeze(next);
+  playbackListeners.forEach((listener) => listener());
+}
+
 export function promoEnabled() {
   try { return localStorage.getItem(ENABLED_KEY) !== "false"; } catch { return true; }
 }

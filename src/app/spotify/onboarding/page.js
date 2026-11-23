@@ -9,8 +9,12 @@ import AuthAmbient from "@/domaines/authentification/composants/AuthAmbient";
 import { AuthBrand } from "@/domaines/authentification/composants/AuthBrand";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/services/supabase/client";
 import { authorizeSpotify, hasSpotifyDataConsent, hasSpotifySession, saveSpotifyDataConsent, spotifyRequest, storeSpotifyProviderSession, spotifyOAuthScopes } from "@/domaines/statistiques/services/spotify";
+import { safeLocalRedirect } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
 
-function safeNext(value) { return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/spotify/onboarding") ? value : "/accueil"; }
+function safeNext(value) {
+  const destination = safeLocalRedirect(value, "/accueil", { rejectAuthCallback: true });
+  return destination.startsWith("/spotify/onboarding") ? "/accueil" : destination;
+}
 
 export default function SpotifyOnboardingPage() {
   const router = useRouter();
@@ -26,6 +30,7 @@ export default function SpotifyOnboardingPage() {
     const prepare = async () => {
       const params = new URLSearchParams(window.location.search);
       const destination = safeNext(params.get("next"));
+      const expectedUserId = params.get("audivaUserId");
       if (active) setNext(destination);
       if (!isSupabaseConfigured) { if (active) { setError("Supabase n’est pas configuré pour cette session."); setStage("connect"); } return; }
       const client = getSupabaseBrowserClient();
@@ -40,6 +45,13 @@ export default function SpotifyOnboardingPage() {
       if (!session?.user) {
         const onboardingPath = `/spotify/onboarding?next=${encodeURIComponent(destination)}`;
         router.replace(`/authentification/connexion?next=${encodeURIComponent(onboardingPath)}`);
+        return;
+      }
+      if (expectedUserId && expectedUserId !== session.user.id) {
+        if (active) {
+          setError("La session Audiva a changé pendant la connexion Spotify. Reprenez l’association depuis votre compte.");
+          setStage("connect");
+        }
         return;
       }
       if (active) setUserId(session.user.id);
@@ -59,10 +71,7 @@ export default function SpotifyOnboardingPage() {
         const linkedAccount = linkedResult.data;
         const cloudConsent = preferences?.preferences?.spotify_data_consent?.accepted_at;
         const linked = linkedAccount?.provider_user_id === spotifyProfile.id;
-        if (linked && (cloudConsent || hasSpotifyDataConsent(session.user.id))) {
-          if (spotifyProfile.product && spotifyProfile.product !== "premium") setStage("free");
-          else router.replace(destination);
-        }
+        if (linked && (cloudConsent || hasSpotifyDataConsent(session.user.id))) router.replace(destination);
         else setStage("consent");
       } catch (reason) {
         if (active) {

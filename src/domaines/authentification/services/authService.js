@@ -1,17 +1,13 @@
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/services/supabase/client";
 import { spotifyOAuthScopes } from "@/domaines/statistiques/services/spotify";
 import { isEmailVerified } from "@/domaines/authentification/services/emailVerification";
+import { AUTH_HOME_PATH, resolveAuthOrigin } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
 
-export function getAuthSuccessPath(search = "") {
-  const candidate = new URLSearchParams(search).get("next");
-  if (!candidate?.startsWith("/spotify/onboarding?")) return "/spotify/onboarding";
-  try {
-    const parsed = new URL(candidate, "https://audiva.invalid");
-    if (parsed.origin !== "https://audiva.invalid" || parsed.pathname !== "/spotify/onboarding") return "/spotify/onboarding";
-    const destination = parsed.searchParams.get("next");
-    if (!destination?.startsWith("/") || destination.startsWith("//") || destination.startsWith("/spotify/onboarding")) return "/spotify/onboarding";
-    return `/spotify/onboarding?next=${encodeURIComponent(destination)}`;
-  } catch { return "/spotify/onboarding"; }
+export function getAuthSuccessPath() {
+  // After any successful sign-in or signup, finish at the home page. Keep the
+  // Spotify consent/link step for accounts that still need it, with /accueil
+  // as its only allowed destination.
+  return AUTH_HOME_PATH;
 }
 
 function client() {
@@ -20,13 +16,7 @@ function client() {
 }
 
 function configuredSiteOrigin() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL || (window.location.hostname.endsWith(".vercel.app") ? "https://audiva-tau.vercel.app" : "");
-  if (!configured) return "";
-  try {
-    const url = new URL(configured);
-    if (url.protocol === "https:" || ["localhost", "127.0.0.1"].includes(url.hostname)) return url.origin;
-  } catch { /* Ignore malformed public configuration and stay on the current origin. */ }
-  return "";
+  return resolveAuthOrigin({ hostname: window.location.hostname, origin: window.location.origin, siteUrl: process.env.NEXT_PUBLIC_SITE_URL });
 }
 
 function isLoopbackHost(hostname = window.location.hostname) {
@@ -50,13 +40,11 @@ export function moveAuthFlowToCanonicalSite() {
 
 function authCallbackOrigin() {
   if (isLoopbackHost()) return window.location.origin;
-  // OAuth callbacks must use the same origin that created the PKCE verifier.
-  return window.location.origin;
+  return window.location.hostname.endsWith(".vercel.app") ? configuredSiteOrigin() : window.location.origin;
 }
 
 function authEmailRedirectOrigin() {
-  if (isLoopbackHost()) return window.location.origin;
-  return configuredSiteOrigin() || window.location.origin;
+  return authCallbackOrigin();
 }
 
 export async function loginWithEmail(email, password) {
@@ -69,8 +57,8 @@ export async function loginWithEmail(email, password) {
   return data;
 }
 
-export async function registerWithEmail({ email, password, displayName, redirectPath = "/spotify/onboarding" }) {
-  const safeRedirectPath = redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/spotify/onboarding";
+export async function registerWithEmail({ email, password, displayName, redirectPath = AUTH_HOME_PATH }) {
+  const safeRedirectPath = redirectPath === AUTH_HOME_PATH ? redirectPath : AUTH_HOME_PATH;
   const callback = new URL("/auth/callback", authEmailRedirectOrigin());
   callback.searchParams.set("next", safeRedirectPath);
   const { data, error } = await client().auth.signUp({
@@ -100,10 +88,10 @@ export async function resendSignupOtp(email) {
   if (error) throw error;
 }
 
-export async function signInWithGoogle(redirectPath = "/spotify/onboarding") {
+export async function signInWithGoogle(redirectPath = AUTH_HOME_PATH) {
   if (moveAuthFlowToCanonicalSite()) return null;
   const callback = new URL("/auth/callback", authCallbackOrigin());
-  callback.searchParams.set("next", redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/spotify/onboarding");
+  callback.searchParams.set("next", redirectPath === AUTH_HOME_PATH ? redirectPath : AUTH_HOME_PATH);
   callback.searchParams.set("theme", document.documentElement.dataset.theme === "apple" ? "apple" : "audiva");
   const { data, error } = await client().auth.signInWithOAuth({
     provider: "google",
@@ -115,9 +103,9 @@ export async function signInWithGoogle(redirectPath = "/spotify/onboarding") {
   return data;
 }
 
-export async function signInWithSpotify(redirectPath = "/spotify/onboarding") {
+export async function signInWithSpotify(redirectPath = AUTH_HOME_PATH) {
   if (moveAuthFlowToCanonicalSite()) return null;
-  const safePath = redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/spotify/onboarding";
+  const safePath = redirectPath === AUTH_HOME_PATH ? redirectPath : AUTH_HOME_PATH;
   const callback = new URL("/auth/callback", authCallbackOrigin());
   callback.searchParams.set("next", safePath);
   const { data, error } = await client().auth.signInWithOAuth({

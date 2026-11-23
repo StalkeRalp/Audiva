@@ -81,7 +81,7 @@ export default function AuthProvider({ children }) {
     document.addEventListener("visibilitychange", onTabVisible);
     const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
       receivedAuthEvent = true;
-      storeSpotifyProviderSession(session);
+      storeSpotifyProviderSession(session, _event);
       const verifiedUser = sessionUser(session);
       if (verifiedUser) { try { window.localStorage.removeItem("audiva-explicitly-signed-out"); } catch {} }
       discardUnverifiedSession(client, session);

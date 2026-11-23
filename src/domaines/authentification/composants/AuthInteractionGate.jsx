@@ -27,8 +27,7 @@ export default function AuthInteractionGate() {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation?.();
-      const destination = `${window.location.pathname}${window.location.search}`;
-      const onboarding = `/spotify/onboarding?next=${encodeURIComponent(destination.startsWith("/spotify/") ? "/accueil" : destination)}`;
+      const onboarding = "/spotify/onboarding?next=%2Faccueil";
       router.replace(`/authentification/connexion?next=${encodeURIComponent(onboarding)}`);
     };
 

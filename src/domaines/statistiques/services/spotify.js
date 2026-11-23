@@ -1,16 +1,25 @@
+import { isValidSpotifyOAuthResponse, resolveAuthOrigin, safeLocalRedirect } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
+
 const clientId = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || "";
 const encode = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)))
   .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 const fallbackReturnTo = "/spotify/onboarding";
-const safeReturnTo = (value) => typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : fallbackReturnTo;
+const safeReturnTo = (value) => safeLocalRedirect(value, fallbackReturnTo, { rejectAuthCallback: true });
 export const spotifyOAuthScopes = [
   "user-top-read", "user-read-private", "user-read-email", "user-read-recently-played", "playlist-read-private",
   "user-library-read", "user-library-modify", "user-follow-read", "user-follow-modify", "playlist-read-collaborative", "playlist-modify-public", "streaming", "user-modify-playback-state",
   "user-read-playback-state", "user-read-currently-playing",
 ].join(" ");
 
-export function storeSpotifyProviderSession(session) {
-  if (typeof window === "undefined" || !session?.provider_token) return false;
+export function storeSpotifyProviderSession(session, authEvent) {
+  if (typeof window === "undefined") return false;
+  if (authEvent === "SIGNED_OUT") {
+    sessionStorage.removeItem("audiva-spotify-token");
+    sessionStorage.removeItem("audiva-spotify-pkce");
+    sessionStorage.removeItem("audiva-spotify-resume");
+    return false;
+  }
+  if (!session?.provider_token) return false;
   // Supabase exposes provider_token for Google and other OAuth providers too.
   // Never save those tokens as Spotify credentials.
   if (session.user?.app_metadata?.provider !== "spotify") return false;
@@ -60,7 +69,7 @@ let tokenRefreshPromise = null;
 
 export async function authorizeSpotify({ returnTo, resumePlayback = false, skipLocalRedirect = false, expectedUserId } = {}) {
   const destination = safeReturnTo(returnTo || `${location.pathname}${location.search}`);
-  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL || (location.hostname.endsWith(".vercel.app") ? "https://audiva-tau.vercel.app" : "");
+  const configuredSite = resolveAuthOrigin({ hostname: location.hostname, origin: location.origin, siteUrl: process.env.NEXT_PUBLIC_SITE_URL });
   if (location.hostname.endsWith(".vercel.app") && configuredSite) {
     try {
       const canonical = new URL(configuredSite);
@@ -87,7 +96,7 @@ export async function authorizeSpotify({ returnTo, resumePlayback = false, skipL
   const verifier = encode(crypto.getRandomValues(new Uint8Array(64)));
   const state = crypto.randomUUID();
   const redirect = `${location.origin}/spotify/callback`;
-  sessionStorage.setItem("audiva-spotify-pkce", JSON.stringify({ verifier, state, redirect, returnTo: destination, resumePlayback }));
+  sessionStorage.setItem("audiva-spotify-pkce", JSON.stringify({ verifier, state, redirect, returnTo: destination, resumePlayback, expectedUserId: expectedUserId || null }));
   const challenge = encode(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   const authorization = new URLSearchParams({
     client_id: clientId,
@@ -114,7 +123,8 @@ export async function finishSpotify() {
   let saved;
   try { saved = JSON.parse(sessionStorage.getItem("audiva-spotify-pkce") || "null"); }
   catch { saved = null; }
-  if (params.has("error") || !saved || saved.state !== params.get("state") || !params.get("code")) {
+  if (!saved || !isValidSpotifyOAuthResponse({ expectedState: saved.state, responseState: params.get("state"), code: params.get("code"), denied: params.has("error") })) {
+    sessionStorage.removeItem("audiva-spotify-pkce");
     throw new Error("La connexion au catalogue a été refusée ou a expiré.");
   }
   const response = await fetch("https://accounts.spotify.com/api/token", {
@@ -128,12 +138,15 @@ export async function finishSpotify() {
       code_verifier: saved.verifier,
     }),
   });
-  if (!response.ok) throw new Error("La connexion au catalogue n’a pas abouti. Vérifiez l’URL de retour et la configuration de l’application musicale.");
+  if (!response.ok) {
+    sessionStorage.removeItem("audiva-spotify-pkce");
+    throw new Error("La connexion au catalogue n’a pas abouti. Vérifiez l’URL de retour et la configuration de l’application musicale.");
+  }
   const data = await response.json();
   saveAuth(data);
   if (saved.resumePlayback) sessionStorage.setItem("audiva-spotify-resume", "1");
   sessionStorage.removeItem("audiva-spotify-pkce");
-  return { returnTo: safeReturnTo(saved.returnTo), resumePlayback: Boolean(saved.resumePlayback) };
+  return { returnTo: safeReturnTo(saved.returnTo), resumePlayback: Boolean(saved.resumePlayback), expectedUserId: saved.expectedUserId || null };
 }
 
 export function spotifyToken() {

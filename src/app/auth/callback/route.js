@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { safeLocalRedirect } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
 
 export async function GET(request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const flowId = url.searchParams.get("sb_flow_id");
-  const requested = url.searchParams.get("next") || "/accueil";
-  let next = "/accueil";
-  try {
-    const destination = new URL(requested, url.origin);
-    if (destination.origin === url.origin && requested.startsWith("/") && !requested.startsWith("//") && destination.pathname !== "/auth/callback") {
-      next = `${destination.pathname}${destination.search}${destination.hash}`;
-    }
-  } catch { /* Invalid callback destinations always fall back to the app home. */ }
+  const next = safeLocalRedirect(url.searchParams.get("next"), "/accueil", { rejectAuthCallback: true });
   const requestedTheme = url.searchParams.get("theme");
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;

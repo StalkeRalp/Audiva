@@ -6,7 +6,8 @@
     "dev": "next dev --port 3001",
     "build": "next build",
     "start": "next start --port 3001",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:auth": "node --test test/authentication/*.test.mjs"
   },
   "dependencies": {
     "@audius/sdk": "^16.0.0",

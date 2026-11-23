@@ -1,9 +1,42 @@
 import { NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { shouldForwardRootAuthCode } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
 
-export function proxy(request) {
-  // Auth is managed by the browser Supabase client. A getUser() request here
-  // required the network on every navigation without protecting any route.
-  return NextResponse.next({ request });
+export async function proxy(request) {
+  // Supabase can fall back to its Site URL when a callback URL is missing
+  // from the dashboard allow-list. If that URL is the site root, forward the
+  // authorization code to our server callback before rendering the landing page.
+  if (shouldForwardRootAuthCode(request.nextUrl.pathname, request.nextUrl.searchParams)) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    const response = NextResponse.redirect(callbackUrl);
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+    return response;
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const hasSessionCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+  let response = NextResponse.next({ request });
+  if (!supabaseUrl || !supabaseKey || !hasSessionCookie) return response;
+
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    auth: { experimental: { appendPkceFlowIdToRedirects: true } },
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
+      },
+    },
+  });
+
+  // Refresh and validate the cookie session without forcing a network login
+  // redirect. Keep the local UI available if Auth is temporarily unreachable;
+  // Postgres RLS still rejects expired/invalid bearer tokens.
+  try { await supabase.auth.getClaims(); } catch { /* Offline or transient Auth error: preserve the existing cookies. */ }
+  return response;
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"] };

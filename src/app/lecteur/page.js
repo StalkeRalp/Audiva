@@ -7,13 +7,16 @@ import ShareMusicCard from "@/domaines/lecteur/composants/ShareMusicCard";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon, Cancel01Icon, CastIcon, FavouriteIcon, InformationCircleIcon, Mic01Icon, MusicNote01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, Queue01Icon, RepeatIcon, Share01Icon, ShuffleIcon, VolumeHighIcon, VolumeLowIcon, VolumeMute01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { isLocalTrack, useLecteurControlsStore, useLecteurStore } from "@/domaines/lecteur/stores/lecteurStore";
 import { useSocialStore } from "@/domaines/social/stores/socialStore";
 import { PlasmaBackground } from "@/domaines/lecteur/composants/PlasmaBackground";
 import { ElasticSlider } from "@/composants/ui/ElasticSlider";
+import { getPromoPlaybackSnapshot, subscribePromoPlayback } from "@/domaines/lecteur/services/audivaPromo";
+
+const PROMO_TRACK = { id: "audiva-promo", title: "Audiva — votre univers musical", artist: "Publicité · Audiva", album: "Message audio", cover: "/audiva-message-cover.svg", duration: 0 };
 
 const time = (value = 0) => {
   const seconds = Number.isFinite(value) ? Math.max(0, value) : 0;
@@ -25,6 +28,8 @@ const coverFor = (track) => track.cover || track.image || "/placeholders/audio-c
 export default function LecteurPage() {
   const router = useRouter();
   const player = useLecteurControlsStore();
+  const promoPlayback = useSyncExternalStore(subscribePromoPlayback, getPromoPlaybackSnapshot, getPromoPlaybackSnapshot);
+  const promoPlaying = promoPlayback.playing;
   const { friends, conversations, sendMessage } = useSocialStore();
   const [panel, setPanel] = useState("cover");
   const [shareOpen, setShareOpen] = useState(false);
@@ -36,7 +41,7 @@ export default function LecteurPage() {
     document.body.classList.toggle("reader-glass-mode", glassMode);
     return () => document.body.classList.remove("reader-glass-mode");
   }, [glassMode]);
-  const track = player.currentTrack;
+  const track = promoPlaying ? { ...PROMO_TRACK, duration: promoPlayback.duration } : player.currentTrack;
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 3000);
@@ -46,11 +51,11 @@ export default function LecteurPage() {
   if (!track) return <main className="now-playing now-playing--empty"><HugeiconsIcon icon={Mic01Icon} size={40} /><h1>À vous de choisir la musique.</h1><Link href="/bibliotheque" className="audiva-button-primary rounded-full px-6 py-3">Ouvrir ma bibliothèque</Link></main>;
 
   const togglePanel = (name) => setPanel(panel === name ? "cover" : name);
-  const liked = player.likedTrackIds.includes(track.id);
+  const liked = !promoPlaying && player.likedTrackIds.includes(track.id);
   const nextTracks = [...player.upNextQueue.map((item, index) => ({ track: item, key: `next-${index}`, priorityIndex: index })), ...player.queue.slice(player.currentIndex + 1).map((item, index) => ({ track: item, key: `queue-${index}` }))];
   const manualMixTarget = player.upNextQueue[0] || player.queue[player.currentIndex + 1] || (player.repeatMode === "queue" ? player.queue[0] : null);
   const isAudioFile = item => isLocalTrack(item) && item?.mediaType !== "video" && !item?.mediaType?.startsWith("video/") && item?.fileInfo?.type?.startsWith("video/") !== true && !/\.mp4$/i.test(item?.fileInfo?.name || "");
-  const canManualMix = player.isPlaying && !player.isShuffled && player.repeatMode !== "track" && isAudioFile(track) && isAudioFile(manualMixTarget);
+  const canManualMix = !promoPlaying && player.isPlaying && !player.isShuffled && player.repeatMode !== "track" && isAudioFile(track) && isAudioFile(manualMixTarget);
   const share = (friend) => {
     const conversation = conversations.find((item) => item.participantId === friend.id);
     if (!conversation) { setNotice("Aucune conversation disponible avec cet ami."); return; }
@@ -60,17 +65,17 @@ export default function LecteurPage() {
   };
 
   const isVideo=track.mediaType === "video" || track.fileInfo?.type === "video/mp4" || /\.mp4$/i.test(track.fileInfo?.name || "");
-  return <main className={`now-playing ${isVideo ? "now-playing--video" : ""} ${panel !== "cover" ? "now-playing--expanded" : ""}`}>
+  return <main className={`now-playing ${isVideo ? "now-playing--video" : ""} ${!promoPlaying && panel !== "cover" ? "now-playing--expanded" : ""}`}>
     <PlasmaBackground cover={coverFor(track)} style={plasmaStyle} />
-    <div className="now-playing__giant-disc" aria-hidden="true" data-playing={player.isPlaying}>
+    <div className="now-playing__giant-disc" aria-hidden="true" data-playing={player.isPlaying || promoPlaying}>
       <Image unoptimized src="/cd/cd5.png" alt="" fill sizes="(max-width: 767px) 180vw, 1450px" className="now-playing__giant-disc-image" draggable={false} />
     </div>
     <header className="now-playing__header">
       <button type="button" onClick={() => router.back()} className="now-playing__icon now-playing__glass" aria-label="Fermer le lecteur et revenir à la page précédente"><HugeiconsIcon icon={ArrowDown01Icon} size={22} /></button>
       <div className="now-playing__source"><span>LECTURE DEPUIS</span><p>{player.queueSourceName || "Votre musique"}</p></div>
-      <button type="button" className="now-playing__icon now-playing__glass" onClick={() => setShareOpen(true)} aria-label="Partager le morceau"><HugeiconsIcon icon={Share01Icon} size={21} strokeWidth={1.7} /></button>
-      <ShareMusicCard track={track}/>
-      <button type="button" className="now-playing__icon now-playing__glass" onClick={() => window.dispatchEvent(new Event("audiva-cast-request"))} aria-label="Caster vers un écran" title="Caster vers un écran"><HugeiconsIcon icon={CastIcon} size={21} strokeWidth={1.7} /></button>
+      {!promoPlaying && <button type="button" className="now-playing__icon now-playing__glass" onClick={() => setShareOpen(true)} aria-label="Partager le morceau"><HugeiconsIcon icon={Share01Icon} size={21} strokeWidth={1.7} /></button>}
+      {!promoPlaying && <ShareMusicCard track={track}/>}
+      {!promoPlaying && <button type="button" className="now-playing__icon now-playing__glass" onClick={() => window.dispatchEvent(new Event("audiva-cast-request"))} aria-label="Caster vers un écran" title="Caster vers un écran"><HugeiconsIcon icon={CastIcon} size={21} strokeWidth={1.7} /></button>}
       <button type="button" className="now-playing__icon now-playing__glass" onClick={() => setAppearanceOpen(value => !value)} aria-label="Apparence du lecteur" aria-expanded={appearanceOpen}><HugeiconsIcon icon={Settings01Icon} size={21} /></button>
     </header>
 
@@ -98,39 +103,42 @@ export default function LecteurPage() {
 
     <div className="now-playing__layout">{isVideo && <div className="now-playing__video-frame"><div id="audiva-video-slot"/><span>VIDÉO LOCALE · AUDIVA <button type="button" aria-label="Afficher la vidéo en plein écran" onClick={() => document.querySelector("[data-audiva-media]")?.requestFullscreen?.().catch(() => {})}>Plein écran ↗</button></span></div>}
       <section className="now-playing__record" aria-label="Morceau et commandes de lecture">
-        {!isVideo && <div className={`now-playing__artwork ${player.isPlaying ? "now-playing__artwork--playing" : ""}`}><PochetteImage unoptimized src={coverFor(track)} alt={`Pochette de ${track.title}`} fill priority sizes="(min-width: 1024px) 420px, (min-width: 640px) 400px, 85vw" className="object-cover" /></div>}
-        <div className="now-playing__identity"><div className="min-w-0"><h1>{track.title}</h1><p>{track.artist}</p>{track.album && <span>{track.album}</span>}</div><button type="button" onClick={() => player.toggleLike(track)} aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"} aria-pressed={liked} className={`now-playing__icon now-playing__glass ${liked ? "is-active" : ""}`}><HugeiconsIcon icon={FavouriteIcon} size={23} fill={liked ? "currentColor" : "none"} strokeWidth={1.7} /></button></div>
-        <ReaderTimeline />
+        {!isVideo && <div className={`now-playing__artwork ${player.isPlaying || promoPlaying ? "now-playing__artwork--playing" : ""}`}><PochetteImage unoptimized src={coverFor(track)} alt={`Pochette de ${promoPlaying ? "la publicité Audiva" : track.title}`} fill priority sizes="(min-width: 1024px) 420px, (min-width: 640px) 400px, 85vw" className="object-cover" /></div>}
+        <div className="now-playing__identity"><div className="min-w-0"><h1>{track.title}</h1><p>{track.artist}</p>{promoPlaying && <span>Message audio · écoutez jusqu’au bout</span>}{!promoPlaying && track.album && <span>{track.album}</span>}</div>{!promoPlaying && <button type="button" onClick={() => player.toggleLike(track)} aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"} aria-pressed={liked} className={`now-playing__icon now-playing__glass ${liked ? "is-active" : ""}`}><HugeiconsIcon icon={FavouriteIcon} size={23} fill={liked ? "currentColor" : "none"} strokeWidth={1.7} /></button>}</div>
+        <ReaderTimeline currentTimeOverride={promoPlaying ? promoPlayback.currentTime : null} durationOverride={promoPlaying ? promoPlayback.duration : null} disabled={promoPlaying} />
         <div className="now-playing__transport">
-          <button type="button" className={`now-playing__icon ${player.isShuffled ? "is-active" : ""}`} onClick={player.toggleShuffle} aria-label="Lecture aléatoire" aria-pressed={player.isShuffled}><HugeiconsIcon icon={ShuffleIcon} size={23} strokeWidth={1.8} /></button>
-          <button type="button" className="now-playing__icon now-playing__skip" onClick={player.previousTrack} aria-label="Morceau précédent"><HugeiconsIcon icon={PreviousIcon} size={34} fill="currentColor" /></button>
-          <button type="button" className="now-playing__play" onClick={player.isPlaying ? player.pause : player.play} aria-label={player.isPlaying ? "Mettre en pause" : "Lire"} aria-pressed={player.isPlaying}><HugeiconsIcon icon={player.isPlaying ? PauseIcon : PlayIcon} size={43} fill="#071523" strokeWidth={1.8} style={{ color: "#071523", fill: "#071523", stroke: "#071523" }} /></button>
-          <button type="button" className="now-playing__icon now-playing__skip" onClick={player.nextTrack} aria-label="Morceau suivant"><HugeiconsIcon icon={NextIcon} size={34} fill="currentColor" /></button>
-          <button type="button" className={`now-playing__icon now-playing__repeat ${player.repeatMode !== "off" ? "is-active" : ""}`} onClick={player.cycleRepeatMode} aria-label={`Répétition : ${player.repeatMode === "off" ? "désactivée" : player.repeatMode === "track" ? "un morceau" : "toute la file"}`} aria-pressed={player.repeatMode !== "off"}><HugeiconsIcon icon={RepeatIcon} size={23} strokeWidth={1.8} />{player.repeatMode === "track" && <span>1</span>}</button>
+          <button type="button" disabled={promoPlaying} className={`now-playing__icon ${player.isShuffled ? "is-active" : ""}`} onClick={player.toggleShuffle} aria-label="Lecture aléatoire" aria-pressed={player.isShuffled}><HugeiconsIcon icon={ShuffleIcon} size={23} strokeWidth={1.8} /></button>
+          <button type="button" disabled={promoPlaying} className="now-playing__icon now-playing__skip" onClick={player.previousTrack} aria-label="Morceau précédent"><HugeiconsIcon icon={PreviousIcon} size={34} fill="currentColor" /></button>
+          <button type="button" disabled={promoPlaying} className="now-playing__play" onClick={promoPlaying ? undefined : player.isPlaying ? player.pause : player.play} aria-label={promoPlaying ? "Publicité Audiva en cours" : player.isPlaying ? "Mettre en pause" : "Lire"} aria-pressed={player.isPlaying || promoPlaying}><HugeiconsIcon icon={player.isPlaying || promoPlaying ? PauseIcon : PlayIcon} size={43} fill="#071523" strokeWidth={1.8} style={{ color: "#071523", fill: "#071523", stroke: "#071523" }} /></button>
+          <button type="button" disabled={promoPlaying} className="now-playing__icon now-playing__skip" onClick={player.nextTrack} aria-label="Morceau suivant"><HugeiconsIcon icon={NextIcon} size={34} fill="currentColor" /></button>
+          <button type="button" disabled={promoPlaying} className={`now-playing__icon now-playing__repeat ${player.repeatMode !== "off" ? "is-active" : ""}`} onClick={player.cycleRepeatMode} aria-label={`Répétition : ${player.repeatMode === "off" ? "désactivée" : player.repeatMode === "track" ? "un morceau" : "toute la file"}`} aria-pressed={player.repeatMode !== "off"}><HugeiconsIcon icon={RepeatIcon} size={23} strokeWidth={1.8} />{player.repeatMode === "track" && <span>1</span>}</button>
         </div>
         <div className="now-playing__volume"><button type="button" className="now-playing__icon" onClick={player.toggleMute} aria-label={player.isMuted ? "Réactiver le son" : "Couper le son"}><HugeiconsIcon icon={player.isMuted ? VolumeMute01Icon : VolumeLowIcon} size={19} strokeWidth={1.7} /></button><ElasticSlider ariaLabel="Volume" value={player.isMuted ? 0 : player.volume} startingValue={0} maxValue={1} stepSize={0.01} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={value => `${Math.round(value * 100)}%`} thumb thickness={4} activeThickness={7} jumpToClick rangeColor="rgba(255,255,255,.65)" trackColor="rgba(255,255,255,.13)" className="w-full" onChange={player.setVolume} /><button type="button" className="now-playing__icon" onClick={() => player.setVolume(1)} aria-label="Volume maximum"><HugeiconsIcon icon={VolumeHighIcon} size={19} strokeWidth={1.7} /></button></div>
-        <div className="now-playing__tools" aria-label="Affichage du lecteur"><ShareMusicCard track={track}/><PanelButton active={panel === "lyrics"} onClick={() => togglePanel("lyrics")} icon={Mic01Icon}>Paroles</PanelButton><PanelButton active={panel === "queue"} onClick={() => togglePanel("queue")} icon={Queue01Icon}>À suivre</PanelButton><PanelButton active={panel === "info"} onClick={() => togglePanel("info")} icon={InformationCircleIcon}>Détails</PanelButton></div>
+        {!promoPlaying && <div className="now-playing__tools" aria-label="Affichage du lecteur"><ShareMusicCard track={track}/><PanelButton active={panel === "lyrics"} onClick={() => togglePanel("lyrics")} icon={Mic01Icon}>Paroles</PanelButton><PanelButton active={panel === "queue"} onClick={() => togglePanel("queue")} icon={Queue01Icon}>À suivre</PanelButton><PanelButton active={panel === "info"} onClick={() => togglePanel("info")} icon={InformationCircleIcon}>Détails</PanelButton></div>}
       </section>
 
-      {panel !== "cover" && <section className="now-playing__panel" aria-label={panel === "lyrics" ? "Paroles" : panel === "info" ? "Informations" : "File d’attente"}><header><h2>{panel === "lyrics" ? "Paroles" : panel === "info" ? "Informations" : "À suivre"}</h2><button type="button" className="now-playing__icon" onClick={() => setPanel("cover")} aria-label="Fermer le panneau"><HugeiconsIcon icon={Cancel01Icon} size={20}/></button></header>{panel === "lyrics" ? <LyricsPanel track={track}/> : panel === "info" ? <TrackInformation track={track} /> : <div className="now-playing__queue"><p>{nextTracks.length} morceau{nextTracks.length > 1 ? "x" : ""} à venir</p>{nextTracks.length ? nextTracks.map(({ track: item, key, priorityIndex }) => <button type="button" key={key} onClick={() => { if (priorityIndex !== undefined) { for (let index = priorityIndex; index >= 0; index -= 1) player.removeUpNext(index); } player.setCurrentTrack(item); player.play(); }} className="now-playing__queue-track"><Image unoptimized src={coverFor(item)} alt="" width={52} height={52} /><span><strong>{item.title}</strong><small>{item.artist}</small></span><span>{time(item.duration)}</span><HugeiconsIcon icon={PlayIcon} size={17} fill="currentColor" /></button>) : <div className="now-playing__panel-empty"><HugeiconsIcon icon={Queue01Icon} size={36} /><p>La suite vous appartient.</p><span>Ajoutez des morceaux depuis votre bibliothèque.</span><Link href="/bibliotheque">Explorer ma musique</Link></div>}</div>}
+      {!promoPlaying && panel !== "cover" && <section className="now-playing__panel" aria-label={panel === "lyrics" ? "Paroles" : panel === "info" ? "Informations" : "File d’attente"}><header><h2>{panel === "lyrics" ? "Paroles" : panel === "info" ? "Informations" : "À suivre"}</h2><button type="button" className="now-playing__icon" onClick={() => setPanel("cover")} aria-label="Fermer le panneau"><HugeiconsIcon icon={Cancel01Icon} size={20}/></button></header>{panel === "lyrics" ? <LyricsPanel track={track}/> : panel === "info" ? <TrackInformation track={track} /> : <div className="now-playing__queue"><p>{nextTracks.length} morceau{nextTracks.length > 1 ? "x" : ""} à venir</p>{nextTracks.length ? nextTracks.map(({ track: item, key, priorityIndex }) => <button type="button" key={key} onClick={() => { if (priorityIndex !== undefined) { for (let index = priorityIndex; index >= 0; index -= 1) player.removeUpNext(index); } player.setCurrentTrack(item); player.play(); }} className="now-playing__queue-track"><Image unoptimized src={coverFor(item)} alt="" width={52} height={52} /><span><strong>{item.title}</strong><small>{item.artist}</small></span><span>{time(item.duration)}</span><HugeiconsIcon icon={PlayIcon} size={17} fill="currentColor" /></button>) : <div className="now-playing__panel-empty"><HugeiconsIcon icon={Queue01Icon} size={36} /><p>La suite vous appartient.</p><span>Ajoutez des morceaux depuis votre bibliothèque.</span><Link href="/bibliotheque">Explorer ma musique</Link></div>}</div>}
       </section>}
     </div>
     {notice && <p role="status" className="now-playing__notice audiva-glass flex items-center gap-3"><span>{notice}</span><button type="button" onClick={() => setNotice("")} aria-label="Fermer le message" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-white/10">×</button></p>}
-    {shareOpen && <ShareDialog track={track} friends={friends} onShare={share} onClose={() => setShareOpen(false)} />}
+    {shareOpen && !promoPlaying && <ShareDialog track={track} friends={friends} onShare={share} onClose={() => setShareOpen(false)} />}
   </main>;
 }
 
-function ReaderTimeline() {
-  const currentTime = useLecteurStore((state) => state.currentTime);
-  const duration = useLecteurStore((state) => state.duration);
+function ReaderTimeline({ currentTimeOverride = null, durationOverride = null, disabled = false }) {
+  const storedCurrentTime = useLecteurStore((state) => state.currentTime);
+  const storedDuration = useLecteurStore((state) => state.duration);
+  const currentTime = currentTimeOverride ?? storedCurrentTime;
+  const duration = durationOverride ?? storedDuration;
   const seek = useLecteurStore((state) => state.seek);
   const commitSeek = (value) => {
+    if (disabled) return;
     const position = Math.max(0, Math.min(value, duration || value));
     const audio = document.querySelector("[data-audiva-media]");
     if (isLocalTrack(useLecteurStore.getState().currentTrack) && audio && Number.isFinite(audio.duration)) audio.currentTime = position;
     seek(position);
   };
-  return <div className="now-playing__timeline"><ElasticSlider ariaLabel="Position du morceau" value={Math.min(currentTime, duration || currentTime)} startingValue={0} maxValue={duration || 1} stepSize={0.1} disabled={!duration} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={time} thumb thickness={5} activeThickness={9} jumpToClick rangeColor="#b7fff5" trackColor="rgba(255,255,255,.18)" className="w-full" onChange={seek} onChangeEnd={commitSeek} /><div className="now-playing__times"><span>{time(currentTime)}</span><span>{time(duration)}</span></div></div>;
+  return <div className="now-playing__timeline"><ElasticSlider ariaLabel={disabled ? "Progression de la publicité Audiva" : "Position du morceau"} value={Math.min(currentTime, duration || currentTime)} startingValue={0} maxValue={duration || 1} stepSize={0.1} disabled={disabled || !duration} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={time} thumb thickness={5} activeThickness={9} jumpToClick={!disabled} rangeColor={disabled ? "#1ed760" : "#b7fff5"} trackColor="rgba(255,255,255,.18)" className="w-full" onChange={disabled ? undefined : seek} onChangeEnd={commitSeek} /><div className="now-playing__times"><span>{time(currentTime)}</span><span>{time(duration)}</span></div></div>;
 }
 
 function PanelButton({ active, onClick, icon, children }) {

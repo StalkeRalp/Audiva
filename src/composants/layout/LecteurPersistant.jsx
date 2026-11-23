@@ -21,7 +21,7 @@ import { ElasticSlider } from "@/composants/ui/ElasticSlider";
 import { analyzeLocalTrack, buildTransitionPlan } from "@/domaines/lecteur/services/autoMixEngine";
 import { normalizeText } from "@/services/catalogue/normalisation";
 import SpotifyDevicePicker from "@/domaines/lecteur/composants/SpotifyDevicePicker";
-import { claimWelcomePromo, countPromoSong, promoEnabled } from "@/domaines/lecteur/services/audivaPromo";
+import { claimWelcomePromo, countPromoSong, promoEnabled, updatePromoPlayback } from "@/domaines/lecteur/services/audivaPromo";
 import { useAuthStore } from "@/domaines/authentification/stores/authStore";
 
 const bluetoothOutputPattern = /bluetooth|headphone|headset|airpod|wireless|écouteur|sony|jbl|bose|beats|soundcore|anker|marshall|wf-|wh-|buds/i;
@@ -184,12 +184,15 @@ export function LecteurPersistant() {
     if (!promoEnabled()) { continuation?.(); return false; }
     const audio = promoAudioRef.current;
     if (!audio) { continuation?.(); return false; }
+    const player = useLecteurStore.getState();
+    audio.volume = player.isMuted ? 0 : Math.max(0, Math.min(1, Number(player.volume) || 0));
     promoContinuationRef.current = continuation;
     audio.currentTime = 0;
     try {
       await audio.play();
       promoPendingRef.current = false;
       setPromoPlaying(true);
+      updatePromoPlayback({ playing: true, currentTime: audio.currentTime || 0, duration: Number.isFinite(audio.duration) ? audio.duration : 0 });
       return true;
     } catch {
       // Browsers can deny autoplay until a user gesture; keep the continuation and retry on input.
@@ -197,9 +200,13 @@ export function LecteurPersistant() {
       return false;
     }
   }, []);
+  useEffect(() => {
+    if (promoAudioRef.current) promoAudioRef.current.volume = isMuted ? 0 : Math.max(0, Math.min(1, Number(volume) || 0));
+  }, [isMuted, volume]);
   const finishPromo = useCallback(() => {
     setPromoPlaying(false);
     promoPendingRef.current = false;
+    updatePromoPlayback({ playing: false, currentTime: 0 });
     const continuation = promoContinuationRef.current;
     promoContinuationRef.current = null;
     continuation?.();
@@ -215,7 +222,7 @@ export function LecteurPersistant() {
       startPromo(promoContinuationRef.current);
     };
     const onSettings = () => {
-      if (!promoEnabled()) { promoAudioRef.current?.pause(); promoPendingRef.current = false; promoContinuationRef.current?.(); promoContinuationRef.current = null; setPromoPlaying(false); }
+      if (!promoEnabled()) { promoAudioRef.current?.pause(); promoPendingRef.current = false; promoContinuationRef.current?.(); promoContinuationRef.current = null; setPromoPlaying(false); updatePromoPlayback({ playing: false, currentTime: 0 }); }
     };
     window.addEventListener("pointerdown", retry, { once: true, capture: true });
     window.addEventListener("keydown", retry, { once: true, capture: true });
@@ -1103,7 +1110,7 @@ export function LecteurPersistant() {
     return () => window.removeEventListener("audiva-cast-request", requestCast);
   }, [chooseCastDevice]);
 
-  return <><audio ref={promoAudioRef} src="/voix/voice_preview_elisa%20-%20dynamic%20french.mp3" preload="auto" onLoadedMetadata={event => setPromoDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)} onTimeUpdate={event => setPromoTime(event.currentTarget.currentTime || 0)} onEnded={finishPromo} onError={() => { if (promoContinuationRef.current) finishPromo(); }} aria-label="Message audio Audiva" />{!publicRoute && <Script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" strategy="afterInteractive" onReady={initializeCastSdk} onError={() => setCastSdkReady(false)} />}{spotifySdkEnabled && <Script src="https://sdk.scdn.co/spotify-player.js" strategy="afterInteractive" onReady={initializeSpotifySdk} onError={() => setQueueNotice("Le lecteur intégré n’a pas pu être chargé.")} />}<video data-audiva-media playsInline x-webkit-airplay="allow" ref={audioRef} className="audiva-persistent-media" style={videoRect && isLocalVideoTrack ? {position:"fixed",...videoRect,zIndex:20,objectFit:"contain",background:"#040609",borderRadius:videoRect.borderRadius} : {position:"fixed",width:1,height:1,opacity:0,pointerEvents:"none"}} src={isLocalTrack(track) ? track.streamUrl : undefined} preload={isLocalTrack(track) ? (isLocalVideoTrack ? "metadata" : "auto") : "none"} onPlaying={() => { const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { handoff.element?.pause(); handoff.element?.removeAttribute("src"); handoff.element?.load(); transitionHandoffRef.current = null; } useIntelligenceStore.getState().start(track,audioRef.current?.currentTime || 0); }} onTimeUpdate={handleAudioTimeUpdate} onSeeking={() => { listened.current.wall = 0; if (transitionStartedRef.current) cancelAutoMix(); }} onPause={() => { listened.current.wall = 0; }} onWaiting={() => { listened.current.wall = 0; }} onLoadedMetadata={(event) => { const audio = event.currentTarget; setQueueNotice(""); setDuration(audio.duration); const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { audio.currentTime = Math.min(handoff.time, Number.isFinite(audio.duration) ? audio.duration : handoff.time); return; } const savedTime = useLecteurStore.getState().currentTime; if (savedTime > 0) audio.currentTime = Math.min(savedTime, Number.isFinite(audio.duration) ? audio.duration : savedTime); }} onError={() => { if (isLocalTrack(track) && track.streamUrl) { transitionHandoffRef.current?.element?.pause(); transitionHandoffRef.current = null; pause(); } }} onEnded={handleLocalMediaEnded} />
+  return <><audio ref={promoAudioRef} src="/voix/voice_preview_elisa%20-%20dynamic%20french.mp3" preload="auto" onLoadedMetadata={event => { const duration = Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0; setPromoDuration(duration); updatePromoPlayback({ duration }); }} onTimeUpdate={event => { const currentTime = event.currentTarget.currentTime || 0; setPromoTime(currentTime); updatePromoPlayback({ currentTime, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 }); }} onEnded={finishPromo} onError={finishPromo} aria-label="Publicité audio Audiva" />{!publicRoute && <Script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" strategy="afterInteractive" onReady={initializeCastSdk} onError={() => setCastSdkReady(false)} />}{spotifySdkEnabled && <Script src="https://sdk.scdn.co/spotify-player.js" strategy="afterInteractive" onReady={initializeSpotifySdk} onError={() => setQueueNotice("Le lecteur intégré n’a pas pu être chargé.")} />}<video data-audiva-media playsInline x-webkit-airplay="allow" ref={audioRef} className="audiva-persistent-media" style={videoRect && isLocalVideoTrack ? {position:"fixed",...videoRect,zIndex:20,objectFit:"contain",background:"#040609",borderRadius:videoRect.borderRadius} : {position:"fixed",width:1,height:1,opacity:0,pointerEvents:"none"}} src={isLocalTrack(track) ? track.streamUrl : undefined} preload={isLocalTrack(track) ? (isLocalVideoTrack ? "metadata" : "auto") : "none"} onPlaying={() => { const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { handoff.element?.pause(); handoff.element?.removeAttribute("src"); handoff.element?.load(); transitionHandoffRef.current = null; } useIntelligenceStore.getState().start(track,audioRef.current?.currentTime || 0); }} onTimeUpdate={handleAudioTimeUpdate} onSeeking={() => { listened.current.wall = 0; if (transitionStartedRef.current) cancelAutoMix(); }} onPause={() => { listened.current.wall = 0; }} onWaiting={() => { listened.current.wall = 0; }} onLoadedMetadata={(event) => { const audio = event.currentTarget; setQueueNotice(""); setDuration(audio.duration); const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { audio.currentTime = Math.min(handoff.time, Number.isFinite(audio.duration) ? audio.duration : handoff.time); return; } const savedTime = useLecteurStore.getState().currentTime; if (savedTime > 0) audio.currentTime = Math.min(savedTime, Number.isFinite(audio.duration) ? audio.duration : savedTime); }} onError={() => { if (isLocalTrack(track) && track.streamUrl) { transitionHandoffRef.current?.element?.pause(); transitionHandoffRef.current = null; pause(); } }} onEnded={handleLocalMediaEnded} />
     {!publicRoute && !playerVisible && <button className="audiva-player-restore" style={restorePosition ? { left: restorePosition.left, top: restorePosition.top, right: "auto", bottom: "auto" } : undefined} onPointerDown={beginRestoreDrag} onPointerMove={moveRestoreDrag} onPointerUp={endRestoreDrag} onPointerCancel={endRestoreDrag} onClick={() => { if (restoreSuppressClickRef.current) { restoreSuppressClickRef.current = false; return; } setPlayerVisible(true); }} aria-label="Afficher le lecteur · faire glisser pour déplacer">♫ <span>{track.title}</span> ↑</button>}
     {!publicRoute && playerVisible && <>
     {queueNotice && !queueOpen && <div role="status" className="audiva-player-notice fixed bottom-24 right-3 z-[80] flex max-w-[min(480px,calc(100vw-24px))] items-center justify-between gap-3 rounded-2xl border border-[#76eee9]/30 bg-[#112139] px-4 py-3 text-sm font-semibold text-[#c8fffb] shadow-xl sm:right-5"><span>{queueNotice}{spotifyNeedsConnection && <button type="button" className="ml-3 font-bold text-[#a6f6ef] underline underline-offset-2" onClick={() => connectSpotify({ returnTo: `${pathname}${window.location.search}`, resumePlayback: true }).catch((error) => setQueueNotice(error.message))}>Réassocier mon compte</button>}</span><button type="button" onClick={() => setQueueNotice("")} aria-label="Fermer le message du lecteur" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-white/10"><HugeiconsIcon icon={Cancel01Icon} size={16}/></button></div>}
@@ -1127,17 +1134,17 @@ export function LecteurPersistant() {
         {/* Left: Track Info */}
         <div className="flex min-w-0 items-center gap-3 sm:w-[260px] lg:w-[280px] shrink-0">
           <Link href="/lecteur" className="group relative h-13 w-13 shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-md">
-            <PochetteImage unoptimized src={promoPlaying ? "/logoAudiva3.png" : cover} alt={promoPlaying ? "Publicité Audiva" : track.title} fill sizes="56px" className="object-cover transition duration-300 group-hover:scale-105" />
+            <PochetteImage unoptimized src={promoPlaying ? "/audiva-message-cover.svg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="56px" className="object-cover transition duration-300 group-hover:scale-105" />
           </Link>
           <div className="min-w-0 flex-1">
             <Link href="/lecteur" className="block truncate text-sm font-bold text-white tracking-tight hover:underline">
-              {promoPlaying ? "Un message d’Audiva" : track.title}
+              {promoPlaying ? "Audiva — votre univers musical" : track.title}
             </Link>
             <p className="truncate text-xs font-medium text-[#8c8d99] mt-0.5">
               {promoPlaying ? "Publicité · Audiva" : track.artist}
             </p>
           </div>
-          <button
+          {!promoPlaying && <button
             type="button"
             onClick={() => toggleLike()}
             aria-label="Ajouter aux favoris"
@@ -1146,7 +1153,7 @@ export function LecteurPersistant() {
             }`}
           >
             <HugeiconsIcon icon={FavouriteIcon} size={18} fill={likedTrackIds.includes(track.id) ? "currentColor" : "none"} />
-          </button>
+          </button>}
         </div>
 
         {/* Center: Controls on Top + Inline Progress Slider with Timestamps on Bottom */}
@@ -1156,6 +1163,7 @@ export function LecteurPersistant() {
             <button
               type="button"
               onClick={toggleShuffle}
+              disabled={promoPlaying}
               aria-pressed={isShuffled}
               className={`flex h-8 w-8 items-center justify-center rounded-full transition hover:text-white active:scale-95 ${
                 isShuffled ? "text-[#a6f6ef]" : "text-[#8c8d99]"
@@ -1168,6 +1176,7 @@ export function LecteurPersistant() {
             <button
               type="button"
               onClick={previousTrack}
+              disabled={promoPlaying}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[#b2b2be] transition hover:text-white hover:scale-110 active:scale-90"
               aria-label="Titre précédent"
             >
@@ -1177,12 +1186,13 @@ export function LecteurPersistant() {
             {/* Custom squircle Play/Pause button from design */}
             <button
               type="button"
-              onClick={isPlaying ? pause : play}
-              aria-label={isPlaying ? "Pause" : "Lire"}
+              onClick={promoPlaying ? undefined : isPlaying ? pause : play}
+              disabled={promoPlaying}
+              aria-label={promoPlaying ? "Message audio Audiva en cours" : isPlaying ? "Pause" : "Lire"}
               className="audiva-player-play-toggle group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#76eee9] text-[#071523] border border-[#a6f6ef]/45 shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition duration-200 active:scale-95"
               style={{ backgroundColor: "#76eee9", color: "#071523", borderColor: "#a6f6ef" }}
             >
-              {isPlaying ? (
+              {isPlaying || promoPlaying ? (
                 <span className="flex items-center justify-center gap-1.5">
                   <span aria-hidden="true" className="rounded-full" style={{ width: 4, height: 17, flex: "0 0 4px", backgroundColor: "#071523" }} />
                   <span aria-hidden="true" className="rounded-full" style={{ width: 4, height: 17, flex: "0 0 4px", backgroundColor: "#071523" }} />
@@ -1195,6 +1205,7 @@ export function LecteurPersistant() {
             <button
               type="button"
               onClick={nextTrack}
+              disabled={promoPlaying}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[#b2b2be] transition hover:text-white hover:scale-110 active:scale-90"
               aria-label="Titre suivant"
             >
@@ -1204,6 +1215,7 @@ export function LecteurPersistant() {
             <button
               type="button"
               onClick={cycleRepeatMode}
+              disabled={promoPlaying}
               aria-label={`Répétition : ${repeatMode}`}
               className={`relative flex h-8 w-8 items-center justify-center rounded-full transition hover:text-white active:scale-95 ${
                 repeatMode !== "off" ? "text-[#a6f6ef]" : "text-[#8c8d99]"
@@ -1321,10 +1333,10 @@ export function LecteurPersistant() {
         <div className="flex items-center justify-between gap-2">
           <Link href="/lecteur" className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-sm">
-              <PochetteImage unoptimized src={promoPlaying ? "/logoAudiva3.png" : cover} alt={promoPlaying ? "Publicité Audiva" : track.title} fill sizes="44px" className="object-cover" />
+              <PochetteImage unoptimized src={promoPlaying ? "/audiva-message-cover.svg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="44px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-white">{promoPlaying ? "Un message d’Audiva" : track.title}</p>
+              <p className="truncate text-xs font-bold text-white">{promoPlaying ? "Audiva — votre univers musical" : track.title}</p>
               <p className="truncate text-[11px] font-medium text-[#8c8d99]">{promoPlaying ? "Publicité · Audiva" : track.artist}</p>
             </div>
           </Link>
@@ -1333,6 +1345,7 @@ export function LecteurPersistant() {
             <button
               type="button"
               onClick={previousTrack}
+              disabled={promoPlaying}
               className="flex h-8 w-8 items-center justify-center text-[#b2b2be] active:scale-90"
               aria-label="Titre précédent"
             >
@@ -1341,12 +1354,13 @@ export function LecteurPersistant() {
 
             <button
               type="button"
-              onClick={isPlaying ? pause : play}
-              aria-label={isPlaying ? "Pause" : "Lire"}
+              onClick={promoPlaying ? undefined : isPlaying ? pause : play}
+              disabled={promoPlaying}
+              aria-label={promoPlaying ? "Message audio Audiva en cours" : isPlaying ? "Pause" : "Lire"}
               className="audiva-player-play-toggle flex h-10 w-10 items-center justify-center rounded-2xl bg-[#76eee9] text-[#071523] border border-[#a6f6ef]/45 shadow-[0_4px_12px_rgba(0,0,0,0.25)] active:scale-95"
               style={{ backgroundColor: "#76eee9", color: "#071523", borderColor: "#a6f6ef" }}
             >
-              {isPlaying ? (
+              {isPlaying || promoPlaying ? (
                 <span className="flex items-center justify-center gap-1">
                   <span aria-hidden="true" className="rounded-full" style={{ width: 3, height: 16, flex: "0 0 3px", backgroundColor: "#071523" }} />
                   <span aria-hidden="true" className="rounded-full" style={{ width: 3, height: 16, flex: "0 0 3px", backgroundColor: "#071523" }} />
@@ -1359,6 +1373,7 @@ export function LecteurPersistant() {
             <button
               type="button"
               onClick={nextTrack}
+              disabled={promoPlaying}
               className="flex h-8 w-8 items-center justify-center text-[#b2b2be] active:scale-90"
               aria-label="Titre suivant"
             >
