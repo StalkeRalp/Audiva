@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation";
 import AuthAmbient from "@/domaines/authentification/composants/AuthAmbient";
 import { useAuthStore } from "@/domaines/authentification/stores/authStore";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon, PaletteIcon } from "@hugeicons/core-free-icons";
-import { toggleAppleTheme } from "@/composants/layout/ThemeProvider";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 export default function SplashScreen({ bungeeClassName }) {
   const router = useRouter();
   const user = useAuthStore(state => state.user);
   const authLoading = useAuthStore(state => state.loading);
+  const authStatus = useAuthStore(state => state.status);
 
   useEffect(() => {
     if (authLoading) return;
@@ -21,12 +21,16 @@ export default function SplashScreen({ bungeeClassName }) {
       router.replace("/accueil");
       return;
     }
+    if (authStatus === "offline") {
+      router.replace("/accueil");
+      return;
+    }
     try {
       if (localStorage.getItem("audiva-explicitly-signed-out") === "1") router.replace("/authentification/connexion");
     } catch {}
-  }, [authLoading, router, user?.id]);
+  }, [authLoading, authStatus, router, user?.id]);
 
-  if (authLoading || user?.id) {
+  if (authLoading || user?.id || authStatus === "offline") {
     return <main className={`landing-screen ${bungeeClassName || ""}`} aria-busy="true" aria-label="Ouverture de votre espace Audiva">
       <div className="landing-center">
         <Image src="/logoAudiva4png" alt="Logo Audiva" width={260} height={260} priority className="landing-logo" />
@@ -49,7 +53,6 @@ export default function SplashScreen({ bungeeClassName }) {
       <div className="landing-video-tint" aria-hidden="true" />
       <AuthAmbient />
       <div className="landing-topline"><span className="landing-live-dot" /> VOTRE ESPACE MUSICAL</div>
-      <button type="button" className="landing-theme-toggle" onClick={toggleAppleTheme} aria-label="Basculer entre le thème Audiva et le thème Apple" title="Thème Apple / Audiva"><HugeiconsIcon icon={PaletteIcon} size={20} strokeWidth={1.8}/></button>
       <section className="landing-center">
         <Image src="/logoAudiva4png" alt="Logo Audiva" width={500} height={500} priority className="landing-logo" />
         <p className="landing-eyebrow">AUDIVA</p>

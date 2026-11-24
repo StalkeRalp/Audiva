@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { isSupabaseConfigured, getSupabaseBrowserClient } from "@/services/supabase/client";
-import { useAuthStore } from "@/domaines/authentification/stores/authStore";
+import { clearOfflineAuthUser, readOfflineAuthUser, useAuthStore } from "@/domaines/authentification/stores/authStore";
 import { useSocialStore } from "@/domaines/social/stores/socialStore";
 import { subscribeSocial } from "@/domaines/social/services/supabaseSocial";
 import { restoreCloudPersonalData, syncPersonalData } from "@/services/supabase/personalData";
@@ -31,11 +31,19 @@ export default function AuthProvider({ children }) {
   const conversationIds = useMemo(() => conversations.map(item => item.id), [conversations]);
   useEffect(() => {
     if (!isSupabaseConfigured) { setSession(null, false, "missing-config"); return; }
-    const client = getSupabaseBrowserClient();
     let active = true, receivedAuthEvent = false;
     let lastSessionCheck = 0;
+    let client = null;
+    let subscription = null;
+
+    const goOffline = () => {
+      client?.auth.stopAutoRefresh();
+      const currentUser = useAuthStore.getState().user || readOfflineAuthUser();
+      setSession(currentUser, false, "offline");
+    };
+
     const refreshSession = async (force = false) => {
-      if (!active || !navigator.onLine) return;
+      if (!active || !navigator.onLine || !client) return;
       const now = Date.now();
       if (!force && now - lastSessionCheck < 1500) return;
       lastSessionCheck = now;
@@ -43,51 +51,74 @@ export default function AuthProvider({ children }) {
         const { data, error } = await client.auth.getSession();
         if (!active) return;
         if (error) {
-          // Keep a previously restored identity during transient refresh/network errors.
-          const currentUser = useAuthStore.getState().user;
-          setSession(currentUser, false, currentUser ? "ready" : "session-error");
+          // Keep local identity and stop background retries until connectivity returns.
+          goOffline();
           return;
         }
         const verifiedUser = sessionUser(data.session);
         discardUnverifiedSession(client, data.session);
         setSession(verifiedUser, false, "ready");
+        client.auth.startAutoRefresh();
       } catch {
         if (!active) return;
-        const currentUser = useAuthStore.getState().user;
-        setSession(currentUser, false, currentUser ? "ready" : "session-error");
+        goOffline();
       }
     };
-    // Read the locally persisted Supabase session. getUser() always calls the
-    // network and would repeatedly fail while Audiva is offline.
-    client.auth.getSession().then(({ data, error }) => {
-      if (active && !receivedAuthEvent) {
-        if (error) {
-          const currentUser = useAuthStore.getState().user;
-          setSession(currentUser, false, currentUser ? "ready" : "session-error");
-        } else {
-          const verifiedUser = sessionUser(data.session);
-          discardUnverifiedSession(client, data.session);
+
+    const startAuth = async () => {
+      if (!active) return;
+      if (!navigator.onLine) { goOffline(); return; }
+      try {
+        client ||= getSupabaseBrowserClient();
+        if (!subscription) {
+          const { data: { subscription: authSubscription } } = client.auth.onAuthStateChange((event, session) => {
+            receivedAuthEvent = true;
+            storeSpotifyProviderSession(session, event);
+            const verifiedUser = sessionUser(session);
+            if (event === "SIGNED_OUT") clearOfflineAuthUser();
+            if (event === "INITIAL_SESSION" && !session && useAuthStore.getState().status === "offline" && readOfflineAuthUser()) {
+              setSession(readOfflineAuthUser(), false, "offline");
+              return;
+            }
+            if (verifiedUser) { try { window.localStorage.removeItem("audiva-explicitly-signed-out"); } catch {} }
+            discardUnverifiedSession(client, session);
+            setSession(verifiedUser, false, "ready");
+          });
+          subscription = authSubscription;
+        }
+        const { data, error } = await client.auth.getSession();
+        if (!active) return;
+        if (error) { goOffline(); return; }
+        const verifiedUser = sessionUser(data.session);
+        discardUnverifiedSession(client, data.session);
+        if (!data.session && useAuthStore.getState().status === "offline" && readOfflineAuthUser()) {
+          setSession(readOfflineAuthUser(), false, "offline");
+        } else if (!data.session) {
+          clearOfflineAuthUser();
+          setSession(null, false, "ready");
+        } else if (!receivedAuthEvent) {
           setSession(verifiedUser, false, "ready");
         }
+        if (navigator.onLine) client.auth.startAutoRefresh();
+      } catch {
+        if (active) goOffline();
       }
-    }).catch(() => { if (active) setSession(useAuthStore.getState().user, false, "session-error"); });
-    const stopRefreshOffline = () => client.auth.stopAutoRefresh();
-    const resumeRefreshOnline = () => { client.auth.startAutoRefresh(); refreshSession(true); };
-    if (!navigator.onLine) stopRefreshOffline();
+    };
+
+    const stopRefreshOffline = () => goOffline();
+    const resumeRefreshOnline = () => { if (client) refreshSession(true); else startAuth(); };
+    if (navigator.onLine) startAuth();
+    else goOffline();
     window.addEventListener("offline", stopRefreshOffline);
     window.addEventListener("online", resumeRefreshOnline);
-    const onTabVisible = () => { if (document.visibilityState === "visible") refreshSession(); };
+    const onTabVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (useAuthStore.getState().status === "offline") startAuth();
+      else refreshSession();
+    };
     window.addEventListener("focus", onTabVisible);
     document.addEventListener("visibilitychange", onTabVisible);
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
-      receivedAuthEvent = true;
-      storeSpotifyProviderSession(session, _event);
-      const verifiedUser = sessionUser(session);
-      if (verifiedUser) { try { window.localStorage.removeItem("audiva-explicitly-signed-out"); } catch {} }
-      discardUnverifiedSession(client, session);
-      setSession(verifiedUser, false, "ready");
-    });
-    return () => { active = false; subscription.unsubscribe(); window.removeEventListener("offline", stopRefreshOffline); window.removeEventListener("online", resumeRefreshOnline); window.removeEventListener("focus", onTabVisible); document.removeEventListener("visibilitychange", onTabVisible); };
+    return () => { active = false; client?.auth.stopAutoRefresh(); subscription?.unsubscribe(); window.removeEventListener("offline", stopRefreshOffline); window.removeEventListener("online", resumeRefreshOnline); window.removeEventListener("focus", onTabVisible); document.removeEventListener("visibilitychange", onTabVisible); };
   }, [setSession]);
   useEffect(() => {
     if (!user?.id || !isSupabaseConfigured) {

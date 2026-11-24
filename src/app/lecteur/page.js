@@ -16,7 +16,7 @@ import { PlasmaBackground } from "@/domaines/lecteur/composants/PlasmaBackground
 import { ElasticSlider } from "@/composants/ui/ElasticSlider";
 import { getPromoPlaybackSnapshot, subscribePromoPlayback } from "@/domaines/lecteur/services/audivaPromo";
 
-const PROMO_TRACK = { id: "audiva-promo", title: "Audiva — votre univers musical", artist: "Publicité · Audiva", album: "Message audio", cover: "/audiva-message-cover.svg", duration: 0 };
+const PROMO_TRACK = { id: "audiva-promo", title: "Audiva — votre univers musical", artist: "Publicité · Audiva", album: "Message audio", cover: "/hero-tendances.jpg", duration: 0 };
 
 const time = (value = 0) => {
   const seconds = Number.isFinite(value) ? Math.max(0, value) : 0;
@@ -138,7 +138,7 @@ function ReaderTimeline({ currentTimeOverride = null, durationOverride = null, d
     if (isLocalTrack(useLecteurStore.getState().currentTrack) && audio && Number.isFinite(audio.duration)) audio.currentTime = position;
     seek(position);
   };
-  return <div className="now-playing__timeline"><ElasticSlider ariaLabel={disabled ? "Progression de la publicité Audiva" : "Position du morceau"} value={Math.min(currentTime, duration || currentTime)} startingValue={0} maxValue={duration || 1} stepSize={0.1} disabled={disabled || !duration} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={time} thumb thickness={5} activeThickness={9} jumpToClick={!disabled} rangeColor={disabled ? "#1ed760" : "#b7fff5"} trackColor="rgba(255,255,255,.18)" className="w-full" onChange={disabled ? undefined : seek} onChangeEnd={commitSeek} /><div className="now-playing__times"><span>{time(currentTime)}</span><span>{time(duration)}</span></div></div>;
+  return <div className="now-playing__timeline"><ElasticSlider ariaLabel={disabled ? "Progression de la publicité Audiva" : "Position du morceau"} value={Math.min(currentTime, duration || currentTime)} startingValue={0} maxValue={duration || 1} stepSize={0.1} disabled={disabled || !duration} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={time} thumb thickness={5} activeThickness={9} jumpToClick={!disabled} rangeColor="#76eee9" trackColor="rgba(255,255,255,.18)" className="w-full" onChange={disabled ? undefined : seek} onChangeEnd={commitSeek} /><div className="now-playing__times"><span>{time(currentTime)}</span><span>{time(duration)}</span></div></div>;
 }
 
 function PanelButton({ active, onClick, icon, children }) {

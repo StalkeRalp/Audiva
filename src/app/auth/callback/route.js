@@ -9,7 +9,7 @@ export async function GET(request) {
   const next = safeLocalRedirect(url.searchParams.get("next"), "/accueil", { rejectAuthCallback: true });
   const requestedTheme = url.searchParams.get("theme");
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const authCookies = [];
   const redirect = (destination) => {
     const response = NextResponse.redirect(new URL(destination, url.origin));
@@ -32,7 +32,8 @@ export async function GET(request) {
     try {
       const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
       if (!error) return redirect(next);
-      console.warn("[auth/callback] Supabase session exchange failed:", error.code || error.name || "unknown_error");
+      console.warn("[auth/callback] Supabase session exchange failed:", error.code || error.name || "unknown_error", error.status ?? "no_status");
+      if (error.status === 401 || error.status === 403 || error.code === "bad_jwt") return redirect("/authentification/connexion?erreur=configuration");
       if (error.name === "AuthRetryableFetchError" || error.status === 0) return redirect("/authentification/connexion?erreur=reseau");
     } catch (error) {
       console.warn("[auth/callback] Supabase session exchange threw:", error.code || error.name || "unknown_error");

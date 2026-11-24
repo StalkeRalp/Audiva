@@ -1134,7 +1134,7 @@ export function LecteurPersistant() {
         {/* Left: Track Info */}
         <div className="flex min-w-0 items-center gap-3 sm:w-[260px] lg:w-[280px] shrink-0">
           <Link href="/lecteur" className="group relative h-13 w-13 shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-md">
-            <PochetteImage unoptimized src={promoPlaying ? "/audiva-message-cover.svg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="56px" className="object-cover transition duration-300 group-hover:scale-105" />
+            <PochetteImage unoptimized src={promoPlaying ? "/hero-tendances.jpg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="56px" className="object-cover transition duration-300 group-hover:scale-105" />
           </Link>
           <div className="min-w-0 flex-1">
             <Link href="/lecteur" className="block truncate text-sm font-bold text-white tracking-tight hover:underline">
@@ -1333,7 +1333,7 @@ export function LecteurPersistant() {
         <div className="flex items-center justify-between gap-2">
           <Link href="/lecteur" className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-sm">
-              <PochetteImage unoptimized src={promoPlaying ? "/audiva-message-cover.svg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="44px" className="object-cover" />
+              <PochetteImage unoptimized src={promoPlaying ? "/hero-tendances.jpg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="44px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold text-white">{promoPlaying ? "Audiva — votre univers musical" : track.title}</p>
@@ -1416,7 +1416,7 @@ function PlayerProgress({ audioRef, mobile = false, currentTimeOverride = null, 
   };
   return <div className={`flex w-full items-center ${mobile ? "gap-2.5" : "gap-3"}`}>
     <span className={`${mobile ? "text-[10px]" : "w-10 text-[11px] text-right"} font-semibold tabular-nums text-[#8c8d99] shrink-0`}>{formatTime(currentTime)}</span>
-    <div className="flex-1 min-w-0"><ElasticSlider ariaLabel={disabled ? "Progression du message audio Audiva" : "Progression du morceau"} value={currentTime} startingValue={0} maxValue={duration || 100} stepSize={0.1} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={formatTime} jumpToClick={!disabled} thumb thickness={mobile ? 4 : 5} activeThickness={mobile ? 7 : 9} rangeColor={disabled ? "#1ed760" : "#76eee9"} trackColor="rgba(255, 255, 255, 0.14)" className="w-full" style={{ width: "100%", pointerEvents: disabled ? "none" : undefined, opacity: disabled ? 0.92 : 1 }} onChange={seekTo} onChangeEnd={seekTo} /></div>
+    <div className="flex-1 min-w-0"><ElasticSlider ariaLabel={disabled ? "Progression du message audio Audiva" : "Progression du morceau"} value={currentTime} startingValue={0} maxValue={duration || 100} stepSize={0.1} leftIcon={null} rightIcon={null} valuePosition="bubble" formatValue={formatTime} jumpToClick={!disabled} thumb thickness={mobile ? 4 : 5} activeThickness={mobile ? 7 : 9} rangeColor="#76eee9" trackColor="rgba(255, 255, 255, 0.14)" className="w-full" style={{ width: "100%", pointerEvents: disabled ? "none" : undefined, opacity: disabled ? 0.92 : 1 }} onChange={seekTo} onChangeEnd={seekTo} /></div>
     <span className={`${mobile ? "text-[10px]" : "w-10 text-[11px]"} text-left font-semibold tabular-nums text-[#8c8d99] shrink-0`}>{formatTime(duration)}</span>
   </div>;
 }

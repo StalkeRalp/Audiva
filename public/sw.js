@@ -1,19 +1,36 @@
-const CACHE_VERSION = "audiva-offline-v1";
+const CACHE_VERSION = "audiva-offline-v2";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const OFFLINE_URL = "/offline.html";
 const PAGE_LIMIT = 35;
+const START_PAGES = ["/", "/accueil", "/bibliotheque", "/decouverte"];
+const START_ASSETS = ["/manifest.webmanifest", "/icons/audiva-192.png", "/logoAudiva4png", "/2.jpg"];
+
+async function cachePage(path, pages, assets) {
+  const response = await fetch(path, { credentials: "same-origin", cache: "no-cache" });
+  if (!response.ok || response.type !== "basic") return;
+  await pages.put(path, response.clone());
+
+  // Fetch the Next.js chunks referenced by each cached document during install
+  // so cached routes can hydrate after a cold offline launch.
+  const html = await response.text();
+  const paths = new Set([...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(match => match[1]));
+  await Promise.allSettled([...paths].map(async value => {
+    const assetUrl = new URL(value, self.location.origin);
+    if (assetUrl.origin !== self.location.origin || !assetUrl.pathname.startsWith("/_next/static/")) return;
+    const asset = await fetch(assetUrl.href, { credentials: "same-origin" });
+    if (asset.ok && asset.type === "basic") await assets.put(assetUrl.href, asset);
+  }));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
-    await Promise.allSettled([OFFLINE_URL, "/manifest.webmanifest"].map((path) => shell.add(path)));
+    await Promise.allSettled([OFFLINE_URL, ...START_ASSETS].map((path) => shell.add(path)));
     const pages = await caches.open(PAGE_CACHE);
-    await Promise.allSettled(["/accueil", "/bibliotheque", "/decouverte"].map(async (path) => {
-      const response = await fetch(path, { credentials: "same-origin" });
-      if (response.ok && response.type === "basic") await pages.put(path, response);
-    }));
+    const assets = await caches.open(ASSET_CACHE);
+    await Promise.allSettled(START_PAGES.map(path => cachePage(path, pages, assets)));
   })());
   self.skipWaiting();
 });
@@ -54,7 +71,7 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       } catch {
-        return (await cache.match(request)) || (await caches.match(OFFLINE_URL));
+        return (await cache.match(request)) || (await cache.match(url.pathname)) || (await caches.match(OFFLINE_URL));
       }
     })());
     return;
@@ -67,7 +84,7 @@ self.addEventListener("fetch", (event) => {
         const response = await fetch(request);
         if (response.ok && response.type === "basic") {
           await cache.put(request, response.clone());
-          await limitCache(cache, 160);
+          await limitCache(cache, 260);
         }
         return response;
       } catch {

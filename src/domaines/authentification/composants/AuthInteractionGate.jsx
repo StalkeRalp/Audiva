@@ -12,7 +12,7 @@ export default function AuthInteractionGate() {
   const status = useAuthStore(state => state.status);
 
   useEffect(() => {
-    if (loading || status === "session-error" || user || pathname === "/" || pathname.startsWith("/authentification/") || pathname.startsWith("/auth/") || pathname.startsWith("/spotify/")) return undefined;
+    if (loading || status === "offline" || status === "session-error" || user || pathname === "/" || pathname.startsWith("/authentification/") || pathname.startsWith("/auth/") || pathname.startsWith("/spotify/")) return undefined;
 
     const redirectToSignIn = (event) => {
       if (event.defaultPrevented || event.button !== undefined && event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

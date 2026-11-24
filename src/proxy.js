@@ -15,10 +15,13 @@ export async function proxy(request) {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const connectivity = request.cookies.get("audiva-connectivity")?.value;
   const hasSessionCookie = request.cookies.getAll().some(cookie => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
   let response = NextResponse.next({ request });
-  if (!supabaseUrl || !supabaseKey || !hasSessionCookie) return response;
+  // This client-side hint avoids contacting Supabase during local/offline app
+  // navigation. A missing hint is treated as offline until OfflineSupport runs.
+  if (!supabaseUrl || !supabaseKey || connectivity !== "online" || !hasSessionCookie) return response;
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     auth: { experimental: { appendPkceFlowIdToRedirects: true } },

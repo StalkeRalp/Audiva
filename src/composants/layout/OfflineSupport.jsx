@@ -11,6 +11,7 @@ export default function OfflineSupport() {
   useEffect(() => {
     const update = () => {
       const isOnline = navigator.onLine;
+      try { document.cookie = `audiva-connectivity=${isOnline ? "online" : "offline"}; Path=/; Max-Age=${isOnline ? 120 : 86400}; SameSite=Lax`; } catch {}
       setOnline(isOnline);
       if (isOnline) setDismissed(false);
     };

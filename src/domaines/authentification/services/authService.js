@@ -95,7 +95,13 @@ export async function signInWithGoogle(redirectPath = AUTH_HOME_PATH) {
   callback.searchParams.set("theme", document.documentElement.dataset.theme === "apple" ? "apple" : "audiva");
   const { data, error } = await client().auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
+    options: {
+      redirectTo: callback.toString(),
+      skipBrowserRedirect: true,
+      // Google otherwise reuses its active browser session without showing
+      // which account is about to enter Audiva.
+      queryParams: { prompt: "select_account" },
+    },
   });
   if (error) throw error;
   if (!data?.url) throw new Error("Google n’a pas fourni d’adresse de connexion.");
