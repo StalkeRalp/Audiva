@@ -23,6 +23,23 @@ const messageView = (row, userId, attachmentUrl = "") => {
   };
 };
 
+async function loadAttachmentUrls(client, rows) {
+  const ids = rows.map(row => row.id);
+  if (!ids.length) return new Map();
+  const { data, error } = await client.from("audiva_message_attachments").select("message_id,storage_path,external_url,source").in("message_id", ids);
+  if (error) throw error;
+  const urls = new Map((data || []).filter(item => item.external_url).map(item => [item.message_id, item.external_url]));
+  const stored = (data || []).filter(item => item.source === "storage" && item.storage_path);
+  for (let offset = 0; offset < stored.length; offset += 8) {
+    const batch = await Promise.all(stored.slice(offset, offset + 8).map(async item => {
+      const { data: signed } = await client.storage.from("audiva-chat-media").createSignedUrl(item.storage_path, 3600);
+      return signed?.signedUrl ? [item.message_id, signed.signedUrl] : null;
+    }));
+    for (const entry of batch) if (entry) urls.set(...entry);
+  }
+  return urls;
+}
+
 const shareTrackSnapshot = track => {
   if (!track || typeof track !== "object") return null;
   const safeImage = [track.cover, track.image].find(value => typeof value === "string" && value && !/^(?:blob:|data:)/i.test(value));
@@ -46,7 +63,7 @@ export async function loadSocialCloud(userId) {
     client.from("audiva_friendships").select("user_low,user_high").or(`user_low.eq.${userId},user_high.eq.${userId}`),
     client.from("audiva_friend_requests").select("id,requester_id,addressee_id,status,created_at").or(`requester_id.eq.${userId},addressee_id.eq.${userId}`).in("status", ["pending", "accepted"]),
     client.from("audiva_conversation_members").select("conversation_id,last_read_at").eq("user_id", userId),
-    client.from("audiva_notifications").select("id,actor_id,kind,entity_type,entity_id,payload,created_at,read_at").eq("recipient_id", userId).order("created_at", { ascending: false }).limit(100),
+    client.from("audiva_notifications").select("id,actor_id,kind,entity_type,entity_id,payload,created_at,read_at").eq("recipient_id", userId).order("created_at", { ascending: false }).limit(50),
     client.from("audiva_conversation_clears").select("conversation_id,cleared_at").eq("user_id", userId),
     client.from("audiva_social_activities").select("id,actor_id,activity_type,summary,created_at").order("created_at", { ascending: false }).limit(20),
   ]);
@@ -62,20 +79,10 @@ export async function loadSocialCloud(userId) {
   const [profiles, conversations, messages] = await Promise.all([
     profileIds.length ? client.rpc("audiva_get_social_profiles", { profile_ids: profileIds }) : Promise.resolve({ data: [], error: null }),
     conversationsIds.length ? client.from("audiva_conversations").select("id,kind,title,updated_at").in("id", conversationsIds).order("updated_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
-    conversationsIds.length ? client.from("audiva_messages").select("id,conversation_id,sender_id,message_type,body,payload,created_at,edited_at,deleted_at").in("conversation_id", conversationsIds).order("created_at", { ascending: true }).limit(1500) : Promise.resolve({ data: [], error: null }),
+    conversationsIds.length ? client.from("audiva_messages").select("id,conversation_id,sender_id,message_type,body,payload,created_at,edited_at,deleted_at").in("conversation_id", conversationsIds).order("created_at", { ascending: false }).limit(80) : Promise.resolve({ data: [], error: null }),
   ]);
   for (const result of [profiles, conversations, messages]) if (result.error) throw result.error;
-
-  const messageIds = (messages.data || []).map(row => row.id);
-  const attachments = messageIds.length ? await client.from("audiva_message_attachments").select("message_id,storage_path,external_url,source").in("message_id", messageIds) : { data: [], error: null };
-  if (attachments.error) throw attachments.error;
-  const attachmentUrls = new Map();
-  for (const attachment of attachments.data || []) {
-    if (attachment.source === "storage" && attachment.storage_path) {
-      const { data } = await client.storage.from("audiva-chat-media").createSignedUrl(attachment.storage_path, 3600);
-      if (data?.signedUrl) attachmentUrls.set(attachment.message_id, data.signedUrl);
-    } else if (attachment.external_url) attachmentUrls.set(attachment.message_id, attachment.external_url);
-  }
+  const attachmentUrls = await loadAttachmentUrls(client, messages.data || []);
 
   const profileRows = profiles.data || [];
   const profileViews = await Promise.all(profileRows.map(profileView));
@@ -100,6 +107,7 @@ export async function loadSocialCloud(userId) {
     const list = messagesByConv.get(row.id) || [];
     const ownMember = (membersByConv.get(row.id) || []).find(member => member.user_id === userId);
     const unread = list.filter(message => !message.deleted && message.senderId !== userId && (!ownMember?.last_read_at || message.sentAt > new Date(ownMember.last_read_at).getTime())).length;
+    list.reverse();
     return { id: row.id, participantId, title: row.title, unread, messages: list, updatedAt: list.at(-1)?.time || new Date(row.updated_at).toLocaleDateString("fr-FR") };
   }).filter(conversation => conversation.participantId);
 
@@ -114,6 +122,20 @@ export async function loadSocialCloud(userId) {
     })),
     activities: activityRows.map(row => ({ id: row.id, actor: profileById[row.actor_id], activity_type: row.activity_type, summary: row.summary || {}, time: relativeDate(row.created_at) })).filter(row => row.actor),
   };
+}
+
+export async function loadConversationMessages(userId, conversationId, limit = 1500) {
+  const client = db();
+  const [messages, clear] = await Promise.all([
+    client.from("audiva_messages").select("id,conversation_id,sender_id,message_type,body,payload,created_at,edited_at,deleted_at").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(limit),
+    client.from("audiva_conversation_clears").select("cleared_at").eq("conversation_id", conversationId).eq("user_id", userId).maybeSingle(),
+  ]);
+  if (messages.error) throw messages.error;
+  if (clear.error) throw clear.error;
+  const clearedAt = clear.data?.cleared_at ? new Date(clear.data.cleared_at).getTime() : 0;
+  const rows = (messages.data || []).filter(row => new Date(row.created_at).getTime() > clearedAt).reverse();
+  const attachmentUrls = await loadAttachmentUrls(client, rows);
+  return rows.map(row => messageView(row, userId, attachmentUrls.get(row.id) || ""));
 }
 
 export async function searchProfiles(query = "", offset = 0, limit = 50) {
@@ -237,9 +259,16 @@ export function subscribeSocial(userId, onChange, conversationIds = []) {
   const client = db();
   let channel = client.channel(`audiva-social-${userId}-${Math.random().toString(36).slice(2, 8)}`)
     .on("postgres_changes", { event: "*", schema: "public", table: "audiva_friend_requests", filter: `addressee_id=eq.${userId}` }, onChange)
+    .on("postgres_changes", { event: "*", schema: "public", table: "audiva_friend_requests", filter: `requester_id=eq.${userId}` }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "audiva_friendships", filter: `user_low=eq.${userId}` }, onChange)
+    .on("postgres_changes", { event: "*", schema: "public", table: "audiva_friendships", filter: `user_high=eq.${userId}` }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "audiva_notifications", filter: `recipient_id=eq.${userId}` }, onChange);
-  for (const id of conversationIds) channel = channel.on("postgres_changes", { event: "*", schema: "public", table: "audiva_messages", filter: `conversation_id=eq.${id}` }, onChange);
+  if (conversationIds.length) {
+    for (const id of conversationIds) channel = channel.on("postgres_changes", { event: "*", schema: "public", table: "audiva_messages", filter: `conversation_id=eq.${id}` }, onChange);
+  } else {
+    // RLS still scopes visible message changes to conversations the user belongs to.
+    channel = channel.on("postgres_changes", { event: "*", schema: "public", table: "audiva_messages" }, onChange);
+  }
   return channel.subscribe();
 }
 

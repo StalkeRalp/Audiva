@@ -42,6 +42,22 @@ export const usePlaylistsStore = create(
     (set, get) => ({
       playlists: [],
       favoritePlaylists: [],
+      syncLikedTracksPlaylist: (tracks) => {
+        const id = "audiva-liked-tracks";
+        const likedPlaylist = {
+          id,
+          title: "Titres favoris",
+          cover: "/favoris2.jpg",
+          description: "Tous les morceaux que vous ajoutez à vos favoris.",
+          visibility: "privée",
+          owner: "Vous",
+          tracks: Array.isArray(tracks) ? tracks : [],
+          updatedAt: new Date().toISOString(),
+          isSystem: true,
+        };
+        set((state) => ({ playlists: [likedPlaylist, ...state.playlists.filter((playlist) => playlist.id !== id)] }));
+        saveBackup(get());
+      },
       createPlaylist: ({ title, cover = "", description = "", visibility = "publique", owner = "Vous" }) => {
         const playlist = {
           id: makeId(),

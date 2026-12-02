@@ -63,6 +63,20 @@ export function pauseSpotifyRemote() {
   return true;
 }
 
+export function pauseSpotifyPlayback() {
+  const deviceId = getSpotifyRemoteDeviceId();
+  if (deviceId) pauseSpotifyRemote();
+  const player = spotifyPlayer;
+  if (!player?.pause) return Boolean(deviceId);
+  try {
+    const result = player.pause();
+    result?.catch?.(() => {});
+    return true;
+  } catch {
+    return Boolean(deviceId);
+  }
+}
+
 export function resumeSpotifyRemote() {
   const deviceId = getSpotifyRemoteDeviceId();
   if (!deviceId) return false;

@@ -23,17 +23,17 @@ function Donut({ title, subtitle, slices, selected, onSelect, mode }) {
     <header><h3>{title}</h3><p>{subtitle}</p></header>
     {slices.length ? <>
       <div className="mi-donut-visual">
-        <svg viewBox="0 0 180 180" role="group" aria-label={`${title}, répartition interactive`}>
+        <svg width="180" height="180" viewBox="0 0 180 180" role="group" aria-label={`${title}, répartition interactive`} style={{ position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", overflow: "visible" }}>
           <circle cx="90" cy="90" r="63" fill="none" stroke="#ffffff0b" strokeWidth="27" />
           {slices.map((slice, index) => {
             const length = slice.value / total * circumference;
             const dashOffset = slices.slice(0, index).reduce((sum, previous) => sum + previous.value / total * circumference, 0);
-            return <circle key={slice.label} cx="90" cy="90" r="63" fill="none" stroke={sliceColor(title, index)} strokeWidth={selected === index ? 31 : 27} strokeDasharray={`${Math.max(0, length - 1.5)} ${circumference - Math.max(0, length - 1.5)}`} strokeDashoffset={-dashOffset} className="mi-donut-slice" role="button" tabIndex={0} aria-label={`${slice.label} : ${mode === "seconds" ? duration(slice.value) : number(slice.value) + " écoutes"}`} aria-pressed={selected === index} onClick={() => onSelect(index)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(index); } }} />;
+            return <circle key={`${slice.label}-${index}`} cx="90" cy="90" r="63" fill="none" stroke={sliceColor(title, index)} strokeWidth={selected === index ? 31 : 27} strokeDasharray={`${Math.max(0, length - 1.5)} ${circumference - Math.max(0, length - 1.5)}`} strokeDashoffset={-dashOffset} className="mi-donut-slice" role="button" tabIndex={0} aria-label={`${slice.label} : ${mode === "seconds" ? duration(slice.value) : number(slice.value) + " écoutes"}`} aria-pressed={selected === index} onClick={() => onSelect(index)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(index); } }} />;
           })}
         </svg>
         <div className="mi-donut-center" aria-live="polite"><strong>{active ? `${Math.round(active.value / Math.max(1, total) * 100)}%` : "—"}</strong><span>{active?.label || "Aucune donnée"}</span><small>{active ? mode === "seconds" ? duration(active.value) : `${number(active.value)} écoutes` : "Écoutez quelques titres"}</small></div>
       </div>
-      <div className="mi-donut-legend">{slices.map((slice, index) => <button key={slice.label} type="button" aria-pressed={selected === index} onClick={() => onSelect(index)}><i style={{ background: sliceColor(title, index) }} /><span>{slice.label}</span><small>{Math.round(slice.value / total * 100)}%</small></button>)}</div>
+      <div className="mi-donut-legend">{slices.map((slice, index) => <button key={`${slice.label}-${index}`} type="button" aria-pressed={selected === index} onClick={() => onSelect(index)}><i style={{ background: sliceColor(title, index) }} /><span>{slice.label}</span><small>{Math.round(slice.value / total * 100)}%</small></button>)}</div>
       {active?.detail && <p className="mi-donut-detail">{active.detail}</p>}
     </> : <p className="mi-donut-empty">Aucune donnée pour cette période.</p>}
   </article>;

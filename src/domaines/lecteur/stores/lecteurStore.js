@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
-import { activateSpotifyPlayback, getSpotifyRemoteDeviceId, pauseSpotifyRemote, playSpotifyOnRemote, requestSpotifySeek, setSpotifyRemoteDevice, skipSpotifyRemote } from "@/domaines/lecteur/services/spotifyPlayback";
+import { activateSpotifyPlayback, getSpotifyRemoteDeviceId, pauseSpotifyPlayback, playSpotifyOnRemote, requestSpotifySeek, setSpotifyRemoteDevice, skipSpotifyRemote } from "@/domaines/lecteur/services/spotifyPlayback";
 
 let pendingPlayerWrite = null;
 let playerWriteTimer = null;
@@ -83,11 +83,14 @@ const startTrack = (track, position = 0) => {
   return true;
 };
 
-const releaseRemoteSessionForLocalTrack = track => {
-  if (!isLocalTrack(track) || !getSpotifyRemoteDeviceId()) return;
-  pauseSpotifyRemote();
-  setSpotifyRemoteDevice(null);
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("audiva-spotify-remote-disconnected"));
+const releaseRemoteSessionForLocalTrack = (track, previousTrack) => {
+  if (!isLocalTrack(track) || previousTrack?.provider !== "spotify") return;
+  const hadRemoteDevice = Boolean(getSpotifyRemoteDeviceId());
+  pauseSpotifyPlayback();
+  if (hadRemoteDevice) {
+    setSpotifyRemoteDevice(null);
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("audiva-spotify-remote-disconnected"));
+  }
 };
 
 export const useLecteurStore = create(persist((set) => ({
@@ -136,8 +139,8 @@ export const useLecteurStore = create(persist((set) => ({
       isPlaying: true,
     };
   }),
-  setCurrentTrack: (track) => { if(!track?.id)return; releaseRemoteSessionForLocalTrack(track); return set((state) => { const knownIndex = state.queue.findIndex((item) => item.id === track.id); const queue = knownIndex === -1 ? [track, ...state.queue] : state.queue; const currentIndex = knownIndex === -1 ? 0 : knownIndex; return { currentTrack: queue[currentIndex], queue, currentIndex, currentTime: 0, duration: queue[currentIndex].duration || 0, shuffleHistory: [currentIndex], recentTracks: appendRecent(state, queue[currentIndex]) }; }); },
-  setQueue: (queue, queueSourceName = "Votre file Audiva") => { const currentTrack = queue[Math.max(0, queue.findIndex((track) => track.id === useLecteurStore.getState().currentTrack?.id))] || queue[0] || null; releaseRemoteSessionForLocalTrack(currentTrack); return set((state) => { const currentIndex = Math.max(0, queue.findIndex((track) => track.id === state.currentTrack?.id)); return { queue, queueSourceName, upNextQueue: [], currentIndex, currentTrack: queue[currentIndex] || null, recentTracks: appendRecent(state) }; }); },
+  setCurrentTrack: (track) => { if(!track?.id)return; releaseRemoteSessionForLocalTrack(track, useLecteurStore.getState().currentTrack); return set((state) => { const knownIndex = state.queue.findIndex((item) => item.id === track.id); const queue = knownIndex === -1 ? [track, ...state.queue] : state.queue; const currentIndex = knownIndex === -1 ? 0 : knownIndex; return { currentTrack: queue[currentIndex], queue, currentIndex, currentTime: 0, duration: queue[currentIndex].duration || 0, shuffleHistory: [currentIndex], recentTracks: appendRecent(state, queue[currentIndex]) }; }); },
+  setQueue: (queue, queueSourceName = "Votre file Audiva") => { const state = useLecteurStore.getState(); const currentTrack = queue[Math.max(0, queue.findIndex((track) => track.id === state.currentTrack?.id))] || queue[0] || null; releaseRemoteSessionForLocalTrack(currentTrack, state.currentTrack); return set((current) => { const currentIndex = Math.max(0, queue.findIndex((track) => track.id === current.currentTrack?.id)); return { queue, queueSourceName, upNextQueue: [], currentIndex, currentTrack: queue[currentIndex] || null, recentTracks: appendRecent(current) }; }); },
   clearCollectionData: () => set({ currentTrack: null, queue: [], currentIndex: 0, isPlaying: false, currentTime: 0, duration: 0, shuffleHistory: [], likedTrackIds: [], likedTracks: [], upNextQueue: [], recentTracks: [] }),
   restoreLocalTracks: (localTracks) => set((state) => {
     const replaceTrack = (track) => localTracks.find((local) => local.id === track?.id || local.localId && local.localId === track?.localId || local.title === track?.title && local.artist === track?.artist && track?.source === "local") || track;

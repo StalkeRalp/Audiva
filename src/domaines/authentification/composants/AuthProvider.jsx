@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { isSupabaseConfigured, getSupabaseBrowserClient } from "@/services/supabase/client";
 import { clearOfflineAuthUser, readOfflineAuthUser, useAuthStore } from "@/domaines/authentification/stores/authStore";
 import { useSocialStore } from "@/domaines/social/stores/socialStore";
@@ -27,8 +27,6 @@ export default function AuthProvider({ children }) {
   const setSession = useAuthStore(state => state.setSession);
   const user = useAuthStore(state => state.user);
   const hydrateSocial = useSocialStore(state => state.hydrateCloud);
-  const conversations = useSocialStore(state => state.conversations);
-  const conversationIds = useMemo(() => conversations.map(item => item.id), [conversations]);
   useEffect(() => {
     if (!isSupabaseConfigured) { setSession(null, false, "missing-config"); return; }
     let active = true, receivedAuthEvent = false;
@@ -124,27 +122,32 @@ export default function AuthProvider({ children }) {
     if (!user?.id || !isSupabaseConfigured) {
       const social = useSocialStore.getState();
       if (social.activeUserId !== null || social.friends.length || social.requests.length || social.sentRequests.length || social.conversations.length || social.notifications.length || social.activities.length || social.cloudLoading) {
-        useSocialStore.setState({ friends: [], requests: [], sentRequests: [], conversations: [], notifications: [], activities: [], activeUserId: null, cloudLoading: false });
+        useSocialStore.setState({ friends: [], requests: [], sentRequests: [], conversations: [], notifications: [], activities: [], loadingConversationIds: [], loadedConversationIds: [], activeUserId: null, cloudLoading: false });
       }
       return;
     }
-    let channel = null;
+    let channel = null, refreshTimer = null;
+    const refreshSocial = event => {
+      if (event?.table === "audiva_messages" && (event.new?.sender_id || event.old?.sender_id) === user.id) return;
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => hydrateSocial(user.id, { force: true }), 450);
+    };
     const connect = () => {
       if (!navigator.onLine || channel) return;
-      const social = useSocialStore.getState();
-      if (social.activeUserId !== user.id || social.cloudError) hydrateSocial(user.id);
-      channel = subscribeSocial(user.id, () => hydrateSocial(user.id), conversationIds);
+      hydrateSocial(user.id);
+      channel = subscribeSocial(user.id, refreshSocial);
     };
     const disconnect = () => {
       if (!channel) return;
+      window.clearTimeout(refreshTimer);
       getSupabaseBrowserClient().removeChannel(channel);
       channel = null;
     };
     connect();
     window.addEventListener("online", connect);
     window.addEventListener("offline", disconnect);
-    return () => { disconnect(); window.removeEventListener("online", connect); window.removeEventListener("offline", disconnect); };
-  }, [user?.id, hydrateSocial, conversationIds]);
+    return () => { window.clearTimeout(refreshTimer); disconnect(); window.removeEventListener("online", connect); window.removeEventListener("offline", disconnect); };
+  }, [user?.id, hydrateSocial]);
   useEffect(() => {
     if (!user?.id || !isSupabaseConfigured) return;
     let active = true, timer = null, running = false, rerun = false, ready = false;

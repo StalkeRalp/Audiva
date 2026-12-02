@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import AuthAmbient from "@/domaines/authentification/composants/AuthAmbient";
@@ -9,6 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 export default function SplashScreen({ bungeeClassName }) {
+  const [backgroundVideoReady, setBackgroundVideoReady] = useState(false);
   const router = useRouter();
   const user = useAuthStore(state => state.user);
   const authLoading = useAuthStore(state => state.loading);
@@ -46,13 +47,13 @@ export default function SplashScreen({ bungeeClassName }) {
 
   return (
     <main className={`landing-screen ${bungeeClassName || ""}`} aria-label="Bienvenue sur Audiva">
-      <video className="landing-background-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1}>
+      <div className={`landing-fallback-image${backgroundVideoReady ? " landing-fallback-image--hidden" : ""}`} aria-hidden="true" />
+      <video className={`landing-background-video${backgroundVideoReady ? " landing-background-video--ready" : ""}`} autoPlay muted loop playsInline preload="metadata" poster="/hero-decouverte.jpg" onCanPlay={() => setBackgroundVideoReady(true)} aria-hidden="true" tabIndex={-1}>
         <source src="/videos/videos2.mp4" type="video/mp4" />
       </video>
       <div className="landing-mobile-image" aria-hidden="true" />
       <div className="landing-video-tint" aria-hidden="true" />
       <AuthAmbient />
-      <div className="landing-topline"><span className="landing-live-dot" /> VOTRE ESPACE MUSICAL</div>
       <section className="landing-center">
         <Image src="/logoAudiva4png" alt="Logo Audiva" width={500} height={500} priority className="landing-logo" />
         <p className="landing-eyebrow">AUDIVA</p>

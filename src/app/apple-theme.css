@@ -81,6 +81,9 @@ html[data-theme="apple"] .landing-screen { background: #111522 !important; }
 html[data-theme="apple"] .landing-background-video {
   filter: brightness(.68) saturate(1.04) contrast(1.04) hue-rotate(8deg);
 }
+html[data-theme="apple"] .landing-fallback-image {
+  filter: brightness(.72) saturate(1.06) contrast(1.03) hue-rotate(8deg);
+}
 html[data-theme="apple"] .landing-mobile-image {
   filter: brightness(.70) saturate(1.08) contrast(1.03) hue-rotate(8deg);
 }
@@ -281,6 +284,20 @@ html[data-theme="apple"] .audiva-share-dialog:not(.audiva-share-dialog--apple) {
   background: #fff !important;
   color: var(--apple-ink) !important;
 }
+html[data-theme="apple"] .audiva-player-notice--apple,
+html[data-theme="apple"] .audiva-player-notice--apple :is(span,button) {
+  border-color: #d9dee8 !important;
+  background-color: #fff !important;
+  color: #202938 !important;
+}
+html[data-theme="apple"] .audiva-player-notice--apple button:hover { background-color: #eef1f6 !important; }
+html[data-theme="apple"] .audiva-queue-notice--apple,
+html[data-theme="apple"] .audiva-queue-notice--apple :is(span,button) {
+  border-color: #d9dee8 !important;
+  background-color: #fff !important;
+  color: #202938 !important;
+}
+html[data-theme="apple"] .audiva-queue-notice--apple button:hover { background-color: #eef1f6 !important; }
 html[data-theme="apple"] .audiva-lyrics-panel,
 html[data-theme="apple"] .audiva-lyrics-panel>header,
 html[data-theme="apple"] .audiva-lyrics-panel>footer { color: var(--apple-ink) !important; }
@@ -351,6 +368,14 @@ html[data-theme="apple"] body :is(input,textarea,select,[contenteditable="true"]
   color-scheme: light;
 }
 html[data-theme="apple"] body :is(input,textarea,[contenteditable="true"])::placeholder { color: #727d8b !important; }
+/* Playlist creation labels inherit a dark workspace field surface; keep only the controls white. */
+html[data-theme="apple"] body .audiva-workspace form.max-w-2xl label:has(> input),
+html[data-theme="apple"] body .audiva-workspace form.max-w-2xl label:has(> textarea) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #626b78 !important;
+}
 html[data-theme="apple"] body :is(.hero-accueil,.db-hero,.mi-header,.artist-profile-hero,.landing-screen,.collection-banner,.audiva-bibliotheque>section:first-child,.audiva-amis>section:first-child,.audiva-favoris>div>section:first-child,.audiva-workspace>section:first-child,main:not(.audiva-auth):has(>section>img)>section:first-child) :is(h1,h2,h3,p,a,button,span,small,strong,em,label) {
   color: #f8fafc !important;
 }
@@ -1762,3 +1787,60 @@ html[data-theme="apple"] body .audiva-pwa-notice-close{color:#596270!important}
 html[data-theme="apple"] body .audiva-pwa-notice-close:hover{background:#e9ecf1!important;color:#202630!important}
 html[data-theme="apple"] body .music-intelligence .mi-share-actions button+button svg,
 html[data-theme="apple"] body .audiva-share-dialog .audiva-share-actions button+button svg{color:#263244!important}
+
+/* Restore readable contrast in every Statistics card at desktop and phone widths. */
+html[data-theme="apple"] body .music-intelligence :is(.mi-metrics,.mi-detail-metrics,.mi-feature,.mi-insights,.mi-calendar,.mi-donuts,.mi-donut-card,.mi-rankings,.mi-chart,.mi-genres,.mi-profile,.mi-shortcuts,.mi-hourly,.mi-analytics-grid) :is(h2,h3,h4,p,span,small,strong,b,button,a,label,summary,footer) {
+  color: #202630 !important;
+}
+html[data-theme="apple"] body .music-intelligence :is(.mi-metrics,.mi-detail-metrics,.mi-feature,.mi-insights,.mi-calendar,.mi-donuts,.mi-donut-card,.mi-rankings,.mi-chart,.mi-genres,.mi-profile,.mi-shortcuts,.mi-hourly,.mi-analytics-grid) :is(p,small,footer,.mi-ranking-row small,.mi-ranking-row b,.mi-genre-coverage,.mi-donut-detail,.mi-donut-legend small) {
+  color: #626b78 !important;
+}
+html[data-theme="apple"] body .music-intelligence :is(.mi-metrics article>svg,.mi-insights article>svg,.mi-calendar>header svg,.mi-profile>span svg) { color: #087f85 !important; }
+html[data-theme="apple"] body .music-intelligence :is(.mi-feature>div>span,.mi-insights>header>span,.mi-calendar>header span,.mi-chart header>div>span,.mi-profile>span,.mi-donuts-header>div:first-child>span) { color: #087f85 !important; }
+
+/* Keep the chat inbox legible when it has no conversations or only contacts. */
+html[data-theme="apple"] body .audiva-chat .chat-list-section-label{color:#778192!important}
+html[data-theme="apple"] body .audiva-chat .chat-contact-add{border-color:#cbd8e8!important;color:#087f85!important}
+html[data-theme="apple"] body .audiva-chat .chat-list-empty{color:#697586!important}
+html[data-theme="apple"] body .audiva-chat .chat-list-empty-icon{border-color:#dce2e9!important;background:#f2f5f9!important;color:#087f85!important}
+html[data-theme="apple"] body .audiva-chat .chat-list-empty>b{color:#202630!important}
+html[data-theme="apple"] body .audiva-chat .chat-list-empty>p{color:#687383!important}
+html[data-theme="apple"] body .audiva-chat .chat-list-empty>a{color:#087f85!important}
+html[data-theme="apple"] body .audiva-chat .chat-inbox-heading h1{color:#202630!important}
+html[data-theme="apple"] body .audiva-chat .chat-inbox-heading p{color:#747d8b!important}
+html[data-theme="apple"] body .audiva-chat .chat-new-message{border-color:#d7e1eb!important;background:#f2f6fa!important;color:#087f85!important}
+html[data-theme="apple"] body .audiva-chat .chat-new-message span{color:#087f85!important}
+html[data-theme="apple"] body .audiva-chat .chat-inbox-tabs{border-color:#e4e7ec!important;background:#f4f5f7!important}
+html[data-theme="apple"] body .audiva-chat .chat-inbox-tabs button{color:#717b89!important}
+html[data-theme="apple"] body .audiva-chat .chat-inbox-tabs button[aria-selected="true"]{border-color:#dce7e8!important;background:#fff!important;color:#087f85!important;box-shadow:0 1px 3px #20263012!important}
+html[data-theme="apple"] body .audiva-chat .chat-inbox-tabs button span{background:#e9edf1!important}
+
+/* Apple theme treatment for the install guide shown in the user's screenshot. */
+html[data-theme="apple"] body .audiva-install-dialog{border:1px solid rgb(255 255 255 / .72)!important;border-radius:22px;background:rgb(250 251 253 / .94)!important;color:#202630!important;box-shadow:0 28px 90px rgb(15 23 42 / .28)!important;backdrop-filter:blur(28px) saturate(1.35)}
+html[data-theme="apple"] body .audiva-install-dialog h2{color:#202630!important}
+html[data-theme="apple"] body .audiva-install-steps{color:#4b5565!important}
+html[data-theme="apple"] body .audiva-install-step-number{border-color:#d8e1ec!important;background:#edf3f8!important;color:#087f85!important}
+html[data-theme="apple"] body .audiva-install-icon{border-color:#b9d9ec!important;background:#e7f3fb!important;color:#087f85!important}
+html[data-theme="apple"] body .audiva-install-close{color:#657181!important}
+html[data-theme="apple"] body .audiva-install-close:hover{background:#e9edf2!important;color:#202630!important}
+html[data-theme="apple"] body .audiva-install-confirm{border:0!important;border-radius:12px!important;background:linear-gradient(135deg,#087f85,#168bb2)!important;color:#fff!important;box-shadow:0 8px 20px rgb(8 127 133 / .22)!important}
+html[data-theme="apple"] body .audiva-install-confirm:hover{background:linear-gradient(135deg,#086f75,#087f9c)!important}
+html[data-theme="apple"] body .audiva-install-backdrop{background:rgb(23 32 45 / .38)!important;backdrop-filter:blur(18px) saturate(.85)!important}
+
+html[data-theme="apple"] body .audiva-player-notice,
+html[data-theme="apple"] body .audiva-queue-notice,
+html[data-theme="apple"] body .audiva-queue-notice--apple {
+  border-color: #d9dee8 !important;
+  background: #fff !important;
+  color: #202938 !important;
+  box-shadow: 0 12px 32px rgb(23 35 53 / .18) !important;
+}
+html[data-theme="apple"] body .audiva-player-notice :is(span, button),
+html[data-theme="apple"] body .audiva-queue-notice :is(span, button),
+html[data-theme="apple"] body .audiva-queue-notice--apple :is(span, button) {
+  background-color: transparent !important;
+  color: #202938 !important;
+}
+html[data-theme="apple"] body .audiva-player-notice button:hover,
+html[data-theme="apple"] body .audiva-queue-notice button:hover,
+html[data-theme="apple"] body .audiva-queue-notice--apple button:hover { background-color: #eef1f6 !important; }

@@ -68,9 +68,20 @@ export function InstallPWAButton() {
       await promptEvent.prompt();
       const { outcome } = await promptEvent.userChoice;
       if (outcome === "accepted") setNotice("Installation lancée. Audiva sera disponible depuis vos applications.");
+      else setNotice("Installation annulée. Tu peux la relancer depuis le bouton Installer.");
     } catch {
       setGuide(manualInstallGuide());
     }
+  };
+
+  const confirmGuide = async () => {
+    if (installEvent.current || window.__audivaInstallPrompt) {
+      setGuide(null);
+      await install();
+      return;
+    }
+    setGuide(null);
+    setNotice("Ce navigateur ne permet pas de lancer l’installation depuis cette fenêtre. Ouvre son menu et choisis « Installer Audiva » ou « Ajouter à l’écran d’accueil ». ");
   };
 
   return (
@@ -85,13 +96,13 @@ export function InstallPWAButton() {
         <HugeiconsIcon icon={isInstalled ? Tick02Icon : Download01Icon} size={18} strokeWidth={1.8} />
         <span className="hidden min-[380px]:inline">{isInstalled ? "Installée" : "Installer"}</span>
       </button>
-      {guide ? <div className="fixed inset-0 z-[160] grid place-items-center bg-black/65 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuide(null); }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="pwa-install-title" className="relative w-full max-w-md border border-white/10 bg-[#0c1424] p-6 text-white shadow-2xl shadow-black/50 sm:p-7">
-          <button type="button" onClick={() => setGuide(null)} aria-label="Fermer" className="absolute right-4 top-4 grid h-9 w-9 place-items-center text-[#aab8d2] transition hover:bg-white/10 hover:text-white"><HugeiconsIcon icon={Cancel01Icon} size={19} /></button>
-          <div className="mb-5 grid h-12 w-12 place-items-center border border-[#76eee9]/20 bg-[#76eee9]/10 text-[#bffffa]"><HugeiconsIcon icon={Download01Icon} size={23} /></div>
+      {guide ? <div className="audiva-install-backdrop fixed inset-0 z-[160] grid place-items-center bg-black/65 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuide(null); }}>
+        <section role="dialog" aria-modal="true" aria-labelledby="pwa-install-title" className="audiva-install-dialog relative w-full max-w-md border border-white/10 bg-[#0c1424] p-6 text-white shadow-2xl shadow-black/50 sm:p-7">
+          <button type="button" onClick={() => setGuide(null)} aria-label="Fermer" className="audiva-install-close absolute right-4 top-4 grid h-9 w-9 place-items-center text-[#aab8d2] transition hover:bg-white/10 hover:text-white"><HugeiconsIcon icon={Cancel01Icon} size={19} /></button>
+          <div className="audiva-install-icon mb-5 grid h-12 w-12 place-items-center border border-[#76eee9]/20 bg-[#76eee9]/10 text-[#bffffa]"><HugeiconsIcon icon={Download01Icon} size={23} /></div>
           <h2 id="pwa-install-title" className="pr-9 text-xl font-semibold tracking-tight">{guide.title}</h2>
-          <ol className="mt-5 space-y-3 text-sm leading-6 text-[#c4cee0]">{guide.steps.map((step, index) => <li key={step} className="flex gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center border border-white/10 bg-white/[.04] text-xs font-bold text-[#bffffa]">{index + 1}</span><span>{step}</span></li>)}</ol>
-          <button type="button" onClick={() => setGuide(null)} className="mt-7 h-11 w-full bg-[#76eee9] text-sm font-semibold text-[#071622] transition hover:bg-white">Compris</button>
+          <ol className="audiva-install-steps mt-5 space-y-3 text-sm leading-6 text-[#c4cee0]">{guide.steps.map((step, index) => <li key={step} className="flex gap-3"><span className="audiva-install-step-number grid h-6 w-6 shrink-0 place-items-center border border-white/10 bg-white/[.04] text-xs font-bold text-[#bffffa]">{index + 1}</span><span>{step}</span></li>)}</ol>
+          <button type="button" onClick={confirmGuide} className="audiva-install-confirm mt-7 h-11 w-full bg-[#76eee9] text-sm font-semibold text-[#071622] transition hover:bg-white">Compris</button>
         </section>
       </div> : null}
       {notice ? <div role="status" className="audiva-pwa-notice fixed bottom-5 left-1/2 z-[160] flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 border border-white/10 bg-[#0c1424] p-4 text-sm text-[#dce5fa] shadow-2xl shadow-black/40"><HugeiconsIcon icon={isInstalled ? Tick02Icon : Download01Icon} size={19} className="audiva-pwa-notice-icon shrink-0 text-[#bffffa]" /><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice("")} aria-label="Fermer le message" className="audiva-pwa-notice-close grid h-8 w-8 shrink-0 place-items-center text-[#aab8d2] hover:bg-white/10"><HugeiconsIcon icon={Cancel01Icon} size={17} /></button></div> : null}

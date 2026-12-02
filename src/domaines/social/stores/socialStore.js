@@ -2,29 +2,81 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useAuthStore } from "@/domaines/authentification/stores/authStore";
 import { isSupabaseConfigured } from "@/services/supabase/client";
-import { clearCloudConversation, createDirectConversation, createFriendInvitation, createFriendRequest, deleteNotification, loadSocialCloud, markNotificationRead as markCloudNotificationRead, markRead, persistMessage, respondFriendRequest, setAllNotificationsRead, softDeleteMessage, updateMessageText } from "../services/supabaseSocial";
+import { clearCloudConversation, createDirectConversation, createFriendInvitation, createFriendRequest, deleteNotification, loadConversationMessages, loadSocialCloud, markNotificationRead as markCloudNotificationRead, markRead, persistMessage, respondFriendRequest, setAllNotificationsRead, softDeleteMessage, updateMessageText } from "../services/supabaseSocial";
 
 const isLegacyDemo = state => (state?.friends || []).some(person => ["sophie", "marc", "julie"].includes(person.id)) || (state?.conversations || []).some(item => ["sophie", "marc", "julie"].includes(item.participantId));
+const inFlightHydrations = new Map();
+const queuedHydrations = new Set();
+const lastHydratedAt = new Map();
+const inFlightHistory = new Map();
 
 export const useSocialStore = create(persist((set, get) => ({
-  friends: [], requests: [], conversations: [], notifications: [], activities: [], sentRequests: [], invites: [],
+  friends: [], requests: [], conversations: [], notifications: [], activities: [], sentRequests: [], invites: [], loadingConversationIds: [], loadedConversationIds: [],
   cloudLoading: false, cloudError: "", activeUserId: null,
   setCloudSnapshot: (snapshot, userId) => set({ ...snapshot, activeUserId: userId, cloudLoading: false, cloudError: "" }),
   setCloudLoading: (cloudLoading) => set({ cloudLoading }),
   setCloudError: (cloudError) => set({ cloudLoading: false, cloudError }),
-  hydrateCloud: async (userId = useAuthStore.getState().user?.id) => {
+  hydrateCloud: async (userId = useAuthStore.getState().user?.id, { force = false } = {}) => {
     if (!userId || !isSupabaseConfigured) return;
-    set({ cloudLoading: true, cloudError: "", activeUserId: userId });
-    try { const snapshot = await loadSocialCloud(userId); set({ ...snapshot, activeUserId: userId, cloudLoading: false, cloudError: "" }); }
-    catch (error) { set({ cloudLoading: false, cloudError: error.message || "La synchronisation sociale a échoué." }); }
+    if (inFlightHydrations.has(userId)) {
+      const pending = inFlightHydrations.get(userId);
+      if (force) queuedHydrations.add(userId);
+      return pending.then(() => queuedHydrations.delete(userId) ? get().hydrateCloud(userId, { force: true }) : undefined);
+    }
+    const current = get();
+    if (!force && !current.cloudError && current.activeUserId === userId && lastHydratedAt.has(userId) && Date.now() - lastHydratedAt.get(userId) < 15000) return;
+    const hasCachedData = current.activeUserId === userId && (current.friends.length || current.conversations.length || current.notifications.length);
+    set({ cloudLoading: !hasCachedData, cloudError: "", activeUserId: userId });
+    const request = loadSocialCloud(userId)
+      .then(snapshot => {
+        lastHydratedAt.set(userId, Date.now());
+        const state = get();
+        const currentConversations = state.activeUserId === userId ? state.conversations : [];
+        const conversations = snapshot.conversations.map(remote => {
+          if (!state.loadedConversationIds.includes(remote.id)) return remote;
+          const cached = currentConversations.find(item => item.id === remote.id);
+          if (!cached) return remote;
+          const messages = [...new Map([...cached.messages, ...remote.messages].map(message => [message.id, message])).values()].sort((a, b) => a.sentAt - b.sentAt).slice(-1500);
+          return { ...remote, messages };
+        });
+        set({ ...snapshot, conversations, activeUserId: userId, cloudLoading: false, cloudError: "" });
+      })
+      .catch(error => { set({ cloudLoading: false, cloudError: error.message || "La synchronisation sociale a échoué." }); })
+      .finally(() => inFlightHydrations.delete(userId));
+    inFlightHydrations.set(userId, request);
+    return request;
   },
   getOrCreateConversation: async (friendId) => {
     const userId = useAuthStore.getState().user?.id;
     if (!userId) return null;
     const existing = get().conversations.find(item => item.participantId === friendId);
     if (existing) return existing.id;
-    try { const id = await createDirectConversation(friendId); await get().hydrateCloud(userId); return id; }
+    try {
+      const id = await createDirectConversation(friendId);
+      const friend = get().friends.find(item => item.id === friendId);
+      set(state => ({ conversations: state.conversations.some(item => item.id === id) ? state.conversations : [{ id, participantId: friendId, title: friend?.name || "", unread: 0, messages: [], updatedAt: "À l’instant" }, ...state.conversations], loadedConversationIds: [...new Set([...state.loadedConversationIds, id])], cloudError: "" }));
+      return id;
+    }
     catch (error) { set({ cloudError: error.message || "Impossible d’ouvrir cette conversation." }); return null; }
+  },
+  loadConversationHistory: async conversationId => {
+    const userId = useAuthStore.getState().user?.id;
+    if (!userId || !conversationId || get().loadedConversationIds.includes(conversationId)) return;
+    if (inFlightHistory.has(conversationId)) return inFlightHistory.get(conversationId);
+    set(state => ({ loadingConversationIds: [...new Set([...state.loadingConversationIds, conversationId])] }));
+    const request = loadConversationMessages(userId, conversationId).then(messages => {
+      set(state => ({
+        loadedConversationIds: [...new Set([...state.loadedConversationIds, conversationId])],
+        conversations: state.conversations.map(conversation => {
+          if (conversation.id !== conversationId) return conversation;
+          const merged = [...new Map([...conversation.messages, ...messages].map(message => [message.id, message])).values()].sort((a, b) => a.sentAt - b.sentAt).slice(-1500);
+          return { ...conversation, messages: merged };
+        }), cloudError: "",
+      }));
+    }).catch(error => { set({ cloudError: error.message || "Impossible de charger l’historique de la conversation." }); })
+      .finally(() => { inFlightHistory.delete(conversationId); set(state => ({ loadingConversationIds: state.loadingConversationIds.filter(id => id !== conversationId) })); });
+    inFlightHistory.set(conversationId, request);
+    return request;
   },
   createInvite: async () => {
     try { const invitation = await createFriendInvitation(); set(state => ({ invites: [invitation, ...state.invites.filter(item => item.expiresAt > Date.now())] })); return invitation; }
@@ -36,7 +88,6 @@ export const useSocialStore = create(persist((set, get) => ({
     try {
       const requestId = await createFriendRequest(person.id);
       set(state => ({ sentRequests: [...state.sentRequests.filter(item => item.id !== person.id), { ...person, requestId, status: "pending" }], cloudError: "" }));
-      await get().hydrateCloud();
       return true;
     }
     catch (error) { set({ cloudError: error.message || "Impossible d’envoyer la demande." }); return false; }
@@ -84,12 +135,13 @@ export const useSocialStore = create(persist((set, get) => ({
   clearConversation: async conversationId => {
     const userId = useAuthStore.getState().user?.id;
     if (!userId) return;
-    try { await clearCloudConversation(conversationId, userId); set(state => ({ conversations: state.conversations.map(item => item.id === conversationId ? { ...item, messages: [], unread: 0 } : item) })); }
+    try { await clearCloudConversation(conversationId, userId); set(state => ({ conversations: state.conversations.map(item => item.id === conversationId ? { ...item, messages: [], unread: 0 } : item), loadedConversationIds: [...new Set([...state.loadedConversationIds, conversationId])] })); }
     catch (error) { set({ cloudError: error.message || "Impossible d’effacer l’historique." }); }
   },
   markConversationRead: async id => {
     const userId = useAuthStore.getState().user?.id;
     if (!userId) return;
+    if (!get().conversations.find(item => item.id === id)?.unread) return;
     set(state => ({ conversations: state.conversations.map(item => item.id === id ? { ...item, unread: 0, messages: item.messages.map(message => message.author === "me" ? message : { ...message, read: true }) } : item) }));
     try { await markRead(id, userId); } catch { /* The local read state remains available if the network is offline. */ }
   },

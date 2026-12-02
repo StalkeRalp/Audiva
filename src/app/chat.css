@@ -143,3 +143,198 @@ html[data-theme="apple"] .audiva-chat .chat-message-edit button[type=submit]{bor
 .chat-gif-library{display:flex;min-width:0;max-height:min(56dvh,510px);flex-direction:column;overflow:auto;padding:13px;color:#eff4ff;scrollbar-width:thin;scrollbar-color:#76eee933 transparent}.chat-gif-library-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.chat-gif-library-header span{color:#76eee9;font-size:9px;font-weight:800;letter-spacing:.15em}.chat-gif-library-header h3{margin-top:3px;font-size:15px;font-weight:700}.chat-gif-library-header>button{width:32px;height:32px;border:1px solid #ffffff17;border-radius:10px;background:#ffffff08;color:#e4ebf7;font-size:21px}.chat-gif-searchbar{display:flex;min-height:42px;align-items:center;gap:8px;padding:4px 6px 4px 12px;border:1px solid #ffffff16;border-radius:13px;background:#080f1c}.chat-gif-searchbar>span{color:#76eee9;font-size:22px}.chat-gif-searchbar>input:not([type=file]){width:100%;min-width:0;min-height:32px;border:0;background:transparent;color:#edf4ff;font-size:12px;outline:none}.chat-gif-searchbar>input::placeholder{color:#7585a0}.chat-gif-searchbar>button{flex:0 0 auto;padding:8px 10px;border:1px solid #76eee933;border-radius:9px;background:#76eee90d;color:#a6f6ef;font-size:10px;font-weight:750}.chat-gif-file-input{display:none!important}.chat-gif-tabs{display:flex;gap:5px;margin:10px 0;padding:4px;border:1px solid #ffffff0e;border-radius:12px;background:#ffffff05}.chat-gif-tabs button{flex:1;padding:8px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a3b0c7;font-size:10px;font-weight:650;white-space:nowrap}.chat-gif-tabs button[aria-pressed=true]{border-color:#76eee92b;background:#76eee911;color:#a6f6ef}.chat-gif-trending{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:11px;border:1px solid #76eee91b;border-radius:12px;background:linear-gradient(120deg,#76eee90b,#7a70ff0a)}.chat-gif-trending b{font-size:11px}.chat-gif-trending p{margin-top:3px;color:#91a0bd;font-size:9px;line-height:1.5}.chat-gif-trending>a{flex:0 0 auto;color:#a6f6ef;font-size:10px;font-weight:700}.chat-gif-categories{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chat-gif-categories button{padding:7px 9px;border:1px solid #ffffff13;border-radius:999px;background:#ffffff07;color:#bfccdf;font-size:9px}.chat-gif-categories button:hover{border-color:#76eee944;color:#a6f6ef}.chat-gif-source-note{margin:9px 0 7px;color:#8292ac;font-size:9px}.chat-gif-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 12px}.chat-gif-result{position:relative;min-width:0;aspect-ratio:1;overflow:hidden;border:1px solid #ffffff13;border-radius:11px;background:#080d17}.chat-gif-result>button:first-child{display:block;width:100%;height:100%;padding:0!important;border:0!important;background:transparent!important}.chat-gif-result img{display:block;width:100%;height:100%;object-fit:cover}.chat-gif-result .chat-gif-image-loading{display:grid;width:100%;height:100%;place-items:center;color:#8292ac;font-size:9px}.chat-gif-favorite{position:absolute;top:5px;right:5px;display:grid;width:27px!important;height:27px;place-items:center;padding:0!important;border:1px solid #ffffff25!important;border-radius:50%!important;background:#050a12bd!important;color:#fff;font-size:17px}.chat-gif-favorite.is-favorite{color:#ffd166}.chat-gif-status{margin:9px 0;color:#9dabc1;font-size:10px;line-height:1.6}.chat-gif-preview-card{margin-top:6px;padding:10px;border:1px solid #76eee932;border-radius:15px;background:#0a1323}.chat-gif-preview-frame{display:grid;min-height:110px;max-height:230px;place-items:center;overflow:hidden;border-radius:10px;background:#040810}.chat-gif-preview-frame img{display:block;width:auto;max-width:100%;height:auto;max-height:220px;object-fit:contain}.chat-gif-metadata{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;color:#9baac2;font-size:9px}.chat-gif-metadata a{color:#a6f6ef;text-decoration:underline;text-underline-offset:2px}.chat-gif-preview-actions{display:flex;gap:7px;margin-top:10px}.chat-gif-preview-actions button{flex:1;min-height:36px;padding:7px 9px;border:1px solid #ffffff17;border-radius:10px;background:#ffffff06;color:#c7d5e9;font-size:10px;font-weight:700}.chat-gif-preview-actions button:last-child{border-color:#76eee944;background:linear-gradient(115deg,#76eee9,#91d7ff);color:#081521}.chat-gif-preview-actions button:disabled{opacity:.5}.chat-gif-message{display:flex;min-width:0;flex-direction:column;gap:6px;padding:7px}.chat-gif-message-media{position:relative;display:block;width:min(100%,520px)!important;max-width:100%;margin:0!important;padding:0!important;overflow:hidden;border:0!important;border-radius:13px!important;background:#050a12!important}.chat-gif-message-media img{display:block;width:auto;max-width:100%;height:auto;max-height:min(55vh,430px);margin:0 auto;border-radius:12px;object-fit:contain}.chat-gif-message-media>span{position:absolute;right:8px;bottom:8px;padding:5px 8px;border:1px solid #ffffff20;border-radius:9px;background:#07101dc9;color:#eef4ff;font-size:9px;opacity:0;transition:opacity .2s}.chat-gif-message-media:hover>span,.chat-gif-message-media:focus-visible>span{opacity:1}.chat-gif-message-meta{display:flex;align-items:center;justify-content:space-between;gap:9px;color:inherit;font-size:9px;opacity:.65}.chat-gif-message-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-gif-message-meta a{flex:0 0 auto;color:inherit;text-decoration:underline}.chat-gif-image-loading,.chat-gif-missing{display:grid;min-height:110px;place-items:center;padding:18px;color:#aab8d2;font-size:11px}.chat-gif-lightbox{position:fixed;z-index:120;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;background:#02050df2;backdrop-filter:blur(18px)}.chat-gif-lightbox>button{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;display:grid;width:44px;height:44px;place-items:center;border:1px solid #ffffff2a;border-radius:50%;background:#ffffff10;color:#fff;font-size:26px}.chat-gif-lightbox>img{display:block;width:auto;max-width:92vw;height:auto;max-height:82dvh;object-fit:contain;border-radius:14px;box-shadow:0 24px 80px #000a}.chat-gif-lightbox>a{color:#b8fffb;font-size:12px;text-decoration:underline}.chat-gif-lightbox:has(.chat-gif-missing){color:#fff}
 @media(max-width:639px){.chat-gif-library{max-height:56dvh;padding:10px}.chat-gif-tabs button{font-size:9px}.chat-gif-results{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chat-gif-preview-frame{max-height:190px}.chat-gif-preview-frame img{max-height:180px}.chat-gif-message-media img{max-height:38vh}.chat-gif-lightbox{padding:12px}.chat-gif-lightbox>img{max-width:96vw;max-height:84dvh}.chat-gif-trending{align-items:flex-start}.chat-gif-trending p{max-width:220px}}
 .chat-gif-message-meta>span:first-child{min-width:0;flex:1 1 auto}.chat-gif-links{display:flex;flex:0 0 auto;gap:8px}.chat-gif-metadata small{color:#9baac2;font-size:9px}
+
+/* Mobile messenger navigation: show either the inbox or one conversation. */
+.chat-back-button{display:none;flex:0 0 auto;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #ffffff16;border-radius:12px;background:#ffffff08;color:#eaf2ff}
+.chat-avatar-fallback{display:grid;width:100%;height:100%;place-items:center;background:linear-gradient(145deg,#365a93,#6f5bd4);color:#fff;font-size:13px;font-weight:800;letter-spacing:.03em}
+.chat-empty-state{min-width:0}
+@media(max-width:639px){
+  .audiva-chat{display:flex;flex-direction:column}
+  .audiva-chat>section:first-child{display:none!important}
+  .audiva-chat>section.chat-layout{display:flex;flex:1 1 0%;width:100%;height:100%;min-height:0;overflow:hidden;border:0;background:#080d18}
+  .audiva-chat .chat-layout[data-mobile-chat-view="list"]>aside{display:flex;width:100%;height:100%;max-height:none;min-height:0;flex:1;flex-direction:column;border:0;background:#0a1221}
+  .audiva-chat .chat-layout[data-mobile-chat-view="list"]>section{display:none}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>aside{display:none}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>section{display:flex;width:100%;height:100%;min-height:0;flex:1}
+  .audiva-chat .chat-conversation-search{display:block;flex:0 0 auto;padding:16px 16px 13px;border-bottom:1px solid #ffffff12}
+  .audiva-chat .chat-conversation-search>p:first-child{font-size:21px;font-weight:750;letter-spacing:-.035em}
+  .audiva-chat .chat-conversation-search>p:nth-child(2){margin-top:3px;color:#93a0b7;font-size:11px}
+  .audiva-chat .chat-search{width:100%;min-height:42px;margin-top:13px;padding:10px 13px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff08;color:#f5f7fb;font-size:14px}
+  .audiva-chat .chat-conversation-items{display:block;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:4px 12px calc(18px + env(safe-area-inset-bottom))}
+  .audiva-chat .chat-conversation-item{width:100%;min-width:0;min-height:72px;flex:initial;gap:12px;margin:0;padding:10px 4px;border:0;border-bottom:1px solid #ffffff0d;border-radius:0;background:transparent}
+  .audiva-chat .chat-conversation-item:hover{transform:none}
+  .audiva-chat .chat-conversation-item[aria-pressed=true]{border-color:#ffffff0d;background:#ffffff08;box-shadow:none}
+  .audiva-chat .chat-conversation-item .chat-avatar{width:50px;height:50px}
+  .audiva-chat .chat-conversation-item b{font-size:14px}
+  .audiva-chat .chat-conversation-item span span:last-child{font-size:12px;color:#9ba7ba}
+  .audiva-chat .chat-layout>section>header{position:relative;min-height:64px;flex:0 0 auto;gap:9px;padding:8px 11px;border-bottom:1px solid #0000000d;background:var(--chat-mobile-header,#f6f7f9)}
+  .audiva-chat .chat-back-button{display:inline-flex;width:34px;height:38px;border:0;background:transparent;color:var(--chat-mobile-ink,#202630)}
+  .audiva-chat .chat-layout>section>header .chat-avatar{width:42px;height:42px}
+  .audiva-chat .chat-layout>section>header>div:nth-of-type(1){flex:1}
+  .audiva-chat .chat-layout>section>header>div:nth-of-type(1)>a{font-size:14px}
+  .audiva-chat .chat-layout>section>header>div:nth-of-type(1)>p{display:none}
+  .audiva-chat .chat-layout>section>header .chat-streak-hint{display:none}
+  .audiva-chat .chat-layout>section>header .chat-streak-badge{margin-left:auto}
+  .audiva-chat .chat-layout>section>header .chat-wallpaper-button{min-height:34px;padding:6px 8px}
+  .audiva-chat .chat-layout>section>header .chat-clear{width:34px;height:34px;overflow:hidden;padding:0;font-size:0}
+  .audiva-chat .chat-message-log{flex:1 1 0%;min-height:0;padding:12px 11px calc(12px + env(safe-area-inset-bottom));background-image:linear-gradient(180deg,#0a101b,#080d18)!important}
+  .audiva-chat .chat-message-log[data-custom-wallpaper="true"]{background-image:linear-gradient(135deg,#08101e55,#08101e55),var(--chat-wallpaper-image)!important;background-size:cover,cover!important}
+  .audiva-chat .chat-wallpaper-art{display:none!important}
+  .audiva-chat form{flex:0 0 auto;padding:7px 10px calc(9px + env(safe-area-inset-bottom));background:#0a101bed;backdrop-filter:blur(16px)}
+  .audiva-chat form>div:first-child{flex-wrap:nowrap;overflow-x:auto;margin-bottom:7px;padding-bottom:2px;scrollbar-width:none}
+  .audiva-chat form>div:first-child::-webkit-scrollbar{display:none}
+  .audiva-chat form>div:first-child button{flex:0 0 auto;min-height:32px;padding:5px 9px;font-size:10px;white-space:nowrap}
+  .audiva-chat .chat-empty-state{display:none}
+}
+html[data-theme="apple"] .audiva-chat .chat-layout{--chat-mobile-header:#f6f7f9;--chat-mobile-ink:#202630}
+html[data-theme="apple"] .audiva-chat .chat-layout[data-mobile-chat-view="list"]>aside{background:#fff}
+html[data-theme="apple"] .audiva-chat .chat-conversation-search{background:#fff;border-color:#e7e9ed}
+html[data-theme="apple"] .audiva-chat .chat-conversation-search>p:first-child{color:#202630}
+html[data-theme="apple"] .audiva-chat .chat-conversation-search>p:nth-child(2){color:#747d8b}
+html[data-theme="apple"] .audiva-chat .chat-search{border-color:#e3e6eb;background:#f2f3f6;color:#202630}
+html[data-theme="apple"] .audiva-chat .chat-conversation-item{border-color:#eceef1;color:#202630}
+html[data-theme="apple"] .audiva-chat .chat-conversation-item b{color:#202630}
+html[data-theme="apple"] .audiva-chat .chat-conversation-item span span:last-child{color:#687383}
+html[data-theme="apple"] .audiva-chat .chat-back-button{color:#202630}
+html[data-theme="apple"] .audiva-chat .chat-message-log{background-color:#f2f4f7!important;background-image:linear-gradient(180deg,#f5f6f8,#eef0f3)!important}
+html[data-theme="apple"] .audiva-chat .chat-message-log[data-custom-wallpaper="true"]{background-image:linear-gradient(135deg,#f2f4f742,#f2f4f742),var(--chat-wallpaper-image)!important}
+html[data-theme="apple"] .audiva-chat form{background:#f7f8faed}
+html[data-theme="apple"] .audiva-chat .chat-avatar-fallback{background:linear-gradient(145deg,#64748b,#7c6bd4);color:#fff}
+.chat-list-section-label{padding:17px 10px 7px;color:#8c9ab1;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.chat-contact-item{background:transparent}
+.chat-contact-add{display:grid;width:29px;height:29px;place-items:center;border:1px solid #76eee933;border-radius:50%;color:#a6f6ef;font-size:21px;line-height:1}
+.chat-list-empty{display:flex;min-height:240px;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:28px 20px;text-align:center;color:#a8b4c8}
+.chat-list-empty-icon{display:grid;width:52px;height:52px;place-items:center;margin-bottom:5px;border:1px solid #76eee92a;border-radius:17px;background:#76eee90d;color:#76eee9}
+.chat-list-empty>b{color:#f2f5fb;font-size:15px}
+.chat-list-empty>p{max-width:260px;color:#94a1b6;font-size:12px;line-height:1.55}
+.chat-list-empty>a{margin-top:5px;color:#a6f6ef;font-size:12px;font-weight:750}
+html[data-theme="apple"] .chat-list-section-label{color:#778192}
+html[data-theme="apple"] .chat-contact-add{border-color:#cbd8e8;color:#087f85}
+html[data-theme="apple"] .chat-list-empty{color:#697586}
+html[data-theme="apple"] .chat-list-empty-icon{border-color:#dce2e9;background:#f2f5f9;color:#087f85}
+html[data-theme="apple"] .chat-list-empty>b{color:#202630}
+html[data-theme="apple"] .chat-list-empty>p{color:#687383}
+html[data-theme="apple"] .chat-list-empty>a{color:#087f85}
+
+/* Narrow phones need a fully constrained inbox column; otherwise the list can collapse below its search field. */
+@media(max-width:449px){
+  .audiva-app:has(.audiva-chat){width:100%;max-width:100%;height:calc(100dvh - 72px);min-height:0}
+  main.audiva-chat{width:100%;height:calc(100dvh - 72px);min-height:0;padding:0 0 calc(76px + env(safe-area-inset-bottom));overflow:hidden}
+  .audiva-chat>section.chat-layout{display:flex!important;flex:1 1 0%;flex-direction:column;width:100%;height:auto;min-height:0;overflow:hidden}
+  .audiva-chat .chat-layout[data-mobile-chat-view="list"]>aside{display:flex!important;flex:1 1 0%;width:100%;height:auto;max-height:none;min-height:0;overflow:hidden}
+  .audiva-chat .chat-conversation-items{display:block!important;flex:1 1 0%;width:100%;height:auto;min-height:0;overflow-x:hidden;overflow-y:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .audiva-chat .chat-list-empty{display:flex!important;min-height:190px}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>section{display:flex!important;flex:1 1 0%;width:100%;height:auto;min-height:0;overflow:hidden}
+}
+.chat-inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chat-inbox-heading h1{color:#f5f7fb;font-size:18px;font-weight:750;letter-spacing:-.03em}
+.chat-inbox-heading p{margin-top:2px;color:#91a0bd;font-size:11px}
+.chat-new-message{display:inline-flex;min-height:34px;align-items:center;gap:4px;padding:6px 10px;border:1px solid #76eee933;border-radius:10px;background:#76eee90d;color:#a6f6ef;font-size:12px;font-weight:750;white-space:nowrap}
+html[data-theme="apple"] .audiva-chat .chat-inbox-heading h1{color:#202630}
+html[data-theme="apple"] .audiva-chat .chat-inbox-heading p{color:#747d8b}
+html[data-theme="apple"] .audiva-chat .chat-new-message{border-color:#d7e1eb;background:#f2f6fa;color:#087f85}
+@media(max-width:639px){
+  .audiva-chat .chat-conversation-search{display:block!important;flex:0 0 auto}
+  .audiva-chat .chat-inbox-heading{display:flex!important;margin-bottom:12px}
+  .audiva-chat .chat-inbox-heading h1{display:block!important;font-size:20px}
+  .audiva-chat .chat-inbox-heading p{display:block!important}
+  .audiva-chat .chat-conversation-items{display:block!important;flex:1 1 0%;min-height:0;overflow-y:auto}
+  .audiva-chat .chat-list-empty{display:flex!important;visibility:visible!important;min-height:220px;width:100%}
+}
+@media(max-width:449px){
+  .audiva-chat .chat-inbox-heading{margin-bottom:11px}
+  .audiva-chat .chat-inbox-heading h1{font-size:21px}
+  .audiva-chat .chat-conversation-items{height:100%;min-height:180px}
+  .audiva-chat .chat-conversation-items>*{visibility:visible!important;opacity:1!important}
+}
+
+/* Phone inbox styling: WhatsApp-like hierarchy while keeping Audiva's colors and navigation. */
+@media(max-width:639px){
+  .audiva-chat .chat-layout[data-mobile-chat-view="list"]>aside{background:#080d18}
+  .audiva-chat .chat-conversation-search{padding:17px 16px 13px;background:#080d18;border-bottom:1px solid #ffffff10}
+  .audiva-chat .chat-inbox-heading{align-items:center;margin-bottom:13px}
+  .audiva-chat .chat-inbox-heading h1{font-size:23px;font-weight:800;letter-spacing:-.045em}
+  .audiva-chat .chat-inbox-heading p{margin-top:2px;font-size:11px}
+  .audiva-chat .chat-new-message{min-height:36px;padding:6px 11px;border-radius:999px;background:#76eee914;font-size:12px}
+  .audiva-chat .chat-search{min-height:43px;margin:0;padding:10px 14px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08;font-size:13px}
+  .audiva-chat .chat-conversation-items{padding:5px 15px calc(20px + env(safe-area-inset-bottom))}
+  .audiva-chat .chat-list-section-label{padding:15px 3px 7px;font-size:10px}
+  .audiva-chat .chat-conversation-item{position:relative;display:flex;min-height:76px;align-items:center;gap:12px;padding:10px 3px;border:0;border-bottom:1px solid #ffffff12;border-radius:0;background:transparent}
+  .audiva-chat .chat-conversation-item[aria-pressed=true]{background:#ffffff08;box-shadow:inset 3px 0 #76eee9}
+  .audiva-chat .chat-conversation-item .chat-avatar{width:52px;height:52px;border:0;box-shadow:none}
+  .audiva-chat .chat-conversation-item b{font-size:14px;font-weight:700}
+  .audiva-chat .chat-conversation-item small{font-size:10px}
+  .audiva-chat .chat-conversation-item span span:last-child{margin-top:3px;font-size:12px;line-height:1.35}
+  .audiva-chat .chat-contact-item{border-bottom:1px solid #ffffff12}
+  .audiva-chat .chat-list-empty{min-height:clamp(250px,45dvh,420px);padding:22px}
+  .audiva-chat .chat-list-empty>b{font-size:16px}
+  .audiva-chat .chat-list-empty>p{font-size:13px}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>section{background:#080d18}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>section>header{padding-inline:8px}
+  .audiva-chat .chat-message-log{gap:10px}
+}
+html[data-theme="apple"] .audiva-chat .chat-layout[data-mobile-chat-view="list"]>aside,
+html[data-theme="apple"] .audiva-chat .chat-conversation-search{background:#fff}
+html[data-theme="apple"] .audiva-chat .chat-conversation-items{background:#fff}
+html[data-theme="apple"] .audiva-chat .chat-conversation-item{border-color:#e7e9ed}
+html[data-theme="apple"] .audiva-chat .chat-conversation-item[aria-pressed=true]{background:#f4f8fa;box-shadow:inset 3px 0 #168d95}
+html[data-theme="apple"] .audiva-chat .chat-new-message{background:#eef7f7}
+html[data-theme="apple"] .audiva-chat .chat-contact-item{background:#fff}
+@media(max-width:449px){
+  .audiva-chat .chat-inbox-heading h1{font-size:24px}
+  .audiva-chat .chat-conversation-items{padding-inline:13px}
+  .audiva-chat .chat-conversation-item{min-height:74px}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>section>header{gap:6px;padding-inline:5px}
+  .audiva-chat .chat-layout[data-mobile-chat-view="conversation"]>section>header .chat-avatar{width:39px;height:39px}
+}
+.chat-header-actions{position:relative;display:flex;align-items:center;margin-left:auto}
+.chat-header-desktop-tools{display:flex;align-items:center;gap:8px}
+.chat-header-more{display:none;width:38px;height:38px;place-items:center;border:1px solid #ffffff18;border-radius:50%;background:#ffffff08;color:#eaf2ff;font-size:25px;line-height:1}
+.chat-header-menu{position:absolute;z-index:40;top:calc(100% + 8px);right:0;display:flex;width:min(260px,calc(100vw - 28px));flex-direction:column;gap:3px;padding:7px;border:1px solid #ffffff18;border-radius:14px;background:#101827;box-shadow:0 18px 48px #0008}
+.chat-header-menu button{padding:11px 12px;border-radius:9px;background:transparent;color:#e8effb;text-align:left;font-size:12px}
+.chat-header-menu button:hover{background:#ffffff0d}
+html[data-theme="apple"] .chat-header-more{border-color:#dfe3e9;background:#f1f3f6;color:#344052}
+html[data-theme="apple"] .chat-header-menu{border-color:#dfe3e9;background:#fff;box-shadow:0 18px 48px #1b263522}
+html[data-theme="apple"] .chat-header-menu button{color:#27313e}
+html[data-theme="apple"] .chat-header-menu button:hover{background:#f1f3f6}
+@media(max-width:639px){
+  .audiva-chat .chat-header-actions{margin-left:auto}
+  .audiva-chat .chat-header-desktop-tools{display:none}
+  .audiva-chat .chat-header-more{display:grid}
+  .audiva-chat .chat-layout>section>header{flex-wrap:nowrap!important}
+  .audiva-chat .chat-layout>section>header .chat-streak-badge{display:none}
+}
+.chat-inbox-tabs{display:flex;gap:5px;margin-top:11px;padding:3px;border:1px solid #ffffff10;border-radius:11px;background:#ffffff05}
+.chat-inbox-tabs button{display:flex;flex:1;align-items:center;justify-content:center;gap:7px;min-height:32px;border:1px solid transparent;border-radius:8px;background:transparent;color:#91a0bd;font-size:11px;font-weight:700}
+.chat-inbox-tabs button[aria-selected="true"]{border-color:#76eee92a;background:#76eee911;color:#b8fffb}
+.chat-inbox-tabs button span{display:grid;min-width:19px;height:19px;place-items:center;padding:0 5px;border-radius:999px;background:#ffffff0d;color:inherit;font-size:9px}
+.chat-contact-online{color:#168b7c!important;font-size:10px!important}
+html[data-theme="apple"] .chat-inbox-tabs{border-color:#e4e7ec;background:#f4f5f7}
+html[data-theme="apple"] .chat-inbox-tabs button{color:#717b89}
+html[data-theme="apple"] .chat-inbox-tabs button[aria-selected="true"]{border-color:#dce7e8;background:#fff;color:#087f85;box-shadow:0 1px 3px #20263012}
+html[data-theme="apple"] .chat-inbox-tabs button span{background:#e9edf1}
+@media(max-width:639px){
+  .audiva-chat .chat-inbox-tabs{margin-top:12px}
+  .audiva-chat .chat-inbox-tabs button{min-height:35px;font-size:12px}
+  .audiva-chat .chat-conversation-search{padding-bottom:11px}
+}
+.chat-row-chevron{display:grid;width:22px;height:34px;flex:0 0 auto;place-items:center;color:#8e9ab0;font-size:26px;font-weight:300;line-height:1;transition:transform .16s,color .16s}
+.chat-conversation-item:hover .chat-row-chevron{transform:translateX(2px);color:#76eee9}
+.chat-conversation-item:focus-visible{outline:2px solid #76eee9;outline-offset:-2px}
+html[data-theme="apple"] .chat-conversation-item:focus-visible{outline-color:#087f85}
+html[data-theme="apple"] .chat-row-chevron{color:#8c95a2}
+html[data-theme="apple"] .chat-conversation-item:hover .chat-row-chevron{color:#087f85}
+.chat-list-loading{display:flex;flex-direction:column;gap:12px;padding:22px 12px;color:#91a0bd;font-size:12px}
+.chat-list-spinner{width:19px;height:19px;border:2px solid #ffffff24;border-top-color:#76eee9;border-radius:50%;animation:chat-list-spin .75s linear infinite}
+.chat-list-loading>b{font-weight:650}
+.chat-list-loading>i{display:block;height:13px;width:78%;border-radius:999px;background:linear-gradient(90deg,#ffffff0b,#ffffff15,#ffffff0b);background-size:200% 100%;animation:chat-list-shimmer 1.3s ease-in-out infinite}
+.chat-list-loading>i:nth-last-child(1){width:58%}
+@keyframes chat-list-spin{to{transform:rotate(360deg)}}
+@keyframes chat-list-shimmer{to{background-position:-200% 0}}
+html[data-theme="apple"] .chat-list-loading{color:#687383}
+html[data-theme="apple"] .chat-list-spinner{border-color:#dfe4e9;border-top-color:#087f85}
+html[data-theme="apple"] .chat-list-loading>i{background:linear-gradient(90deg,#edf0f3,#e1e5e9,#edf0f3);background-size:200% 100%}
+.chat-history-loading{display:flex;min-height:100%;align-items:center;justify-content:center;gap:9px;color:#91a0bd;font-size:12px}
+.chat-history-loading::before{width:16px;height:16px;border:2px solid #ffffff22;border-top-color:#76eee9;border-radius:50%;content:"";animation:chat-list-spin .75s linear infinite}
+html[data-theme="apple"] .chat-history-loading{color:#687383}
+html[data-theme="apple"] .chat-history-loading::before{border-color:#dfe4e9;border-top-color:#087f85}

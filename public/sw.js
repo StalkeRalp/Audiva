@@ -1,11 +1,11 @@
-const CACHE_VERSION = "audiva-offline-v2";
+const CACHE_VERSION = "audiva-offline-v3";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const OFFLINE_URL = "/offline.html";
 const PAGE_LIMIT = 35;
-const START_PAGES = ["/", "/accueil", "/bibliotheque", "/decouverte"];
-const START_ASSETS = ["/manifest.webmanifest", "/icons/audiva-192.png", "/logoAudiva4png", "/2.jpg"];
+const START_PAGES = ["/", "/accueil", "/bibliotheque", "/favoris", "/lecteur", "/decouverte", "/playlists", "/statistiques"];
+const START_ASSETS = ["/manifest.webmanifest", "/icons/audiva-192.png", "/logoAudiva4png", "/2.jpg", "/hero-decouverte.jpg"];
 
 async function cachePage(path, pages, assets) {
   const response = await fetch(path, { credentials: "same-origin", cache: "no-cache" });
@@ -71,7 +71,7 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       } catch {
-        return (await cache.match(request)) || (await cache.match(url.pathname)) || (await caches.match(OFFLINE_URL));
+        return (await cache.match(request)) || (await cache.match(url.pathname)) || (await cache.match("/accueil")) || (await cache.match("/")) || (await caches.match(OFFLINE_URL));
       }
     })());
     return;
