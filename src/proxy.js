@@ -1,8 +1,23 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { shouldForwardRootAuthCode } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
+import { shouldForwardRootAuthCode, VERCEL_PRODUCTION_ORIGIN } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
 
 export async function proxy(request) {
+  // Supabase falls back to its configured Site URL when Google rejects the
+  // external authorization-code exchange. Route that root-level error to the
+  // sign-in screen instead of showing the generic expired-link message.
+  const providerError = request.nextUrl.searchParams.get("error_code");
+  const providerDescription = request.nextUrl.searchParams.get("error_description") || "";
+  if (request.nextUrl.pathname === "/" && providerError === "unexpected_failure" && /unable to exchange external code/i.test(providerDescription)) {
+    const loginUrl = new URL("/authentification/connexion?erreur=google_exchange", VERCEL_PRODUCTION_ORIGIN);
+    if (["apple", "audiva"].includes(request.cookies.get("audiva-color-theme")?.value)) {
+      loginUrl.searchParams.set("theme", request.cookies.get("audiva-color-theme").value);
+    }
+    const response = NextResponse.redirect(loginUrl);
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+    return response;
+  }
+
   // Supabase can fall back to its Site URL when a callback URL is missing
   // from the dashboard allow-list. If that URL is the site root, forward the
   // authorization code to our server callback before rendering the landing page.
