@@ -11,6 +11,7 @@ import OfflineSupport from "@/composants/layout/OfflineSupport";
 import KeyboardShortcuts from "@/composants/layout/KeyboardShortcuts";
 import LikedTracksPlaylistSync from "@/domaines/playlists/composants/LikedTracksPlaylistSync";
 import ThemeProvider from "@/composants/layout/ThemeProvider";
+import { getSiteOrigin } from "./seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,9 +39,34 @@ const geologica = localFont({
 });
 
 export const metadata = {
-  title: "Audiva",
-  description: "Lecteur musical intelligent avec bibliothèque locale, streaming et communauté.",
-  icons: { apple: "/icons/audiva-192.png" },
+  metadataBase: new URL(getSiteOrigin()),
+  title: "Audiva — Écoute, découverte et partage musical",
+  description: "Audiva réunit écoute musicale, découverte, bibliothèque personnelle et partage dans une seule expérience.",
+  applicationName: "Audiva",
+  category: "music",
+  creator: "Audiva",
+  publisher: "Audiva",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Audiva",
+    title: "Audiva — Écoute, découverte et partage musical",
+    description: "Écoutez, explorez et partagez votre musique dans Audiva.",
+    images: [{ url: "/hero-tendances.jpg", width: 1920, height: 1080, alt: "Audiva, votre espace musical" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Audiva — Écoute, découverte et partage musical",
+    description: "Écoutez, explorez et partagez votre musique dans Audiva.",
+    images: ["/hero-tendances.jpg"],
+  },
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false, noimageindex: true },
+  },
+  icons: { icon: "/icons/audiva-192.png", apple: "/icons/audiva-192.png" },
 };
 
 export default async function RootLayout({ children }) {

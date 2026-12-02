@@ -1,18 +1,14 @@
+import { getSiteOrigin } from "./seo";
+
 export default function sitemap() {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!configuredUrl) return [];
+  const origin = getSiteOrigin();
 
-  let origin;
-  try {
-    origin = new URL(configuredUrl).origin;
-  } catch {
-    return [];
-  }
-
+  // Only the public landing page is currently intended for search indexing.
+  // The rest of Audiva is personalized and requires an account.
   return [{
-    url: origin,
-    lastModified: new Date(),
+    url: `${origin}/`,
     changeFrequency: "weekly",
     priority: 1,
+    images: [`${origin}/hero-tendances.jpg`, `${origin}/logoAudiva3.png`],
   }];
 }

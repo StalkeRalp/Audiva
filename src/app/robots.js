@@ -1,12 +1,6 @@
-export default function robots() {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  let sitemap;
-  try {
-    if (configuredUrl) sitemap = new URL("/sitemap.xml", configuredUrl).toString();
-  } catch {
-    sitemap = undefined;
-  }
+import { getSiteOrigin } from "./seo";
 
+export default function robots() {
   return {
     rules: {
       userAgent: "*",
@@ -15,20 +9,23 @@ export default function robots() {
         "/accueil",
         "/albums",
         "/amis",
-        "/auth/",
-        "/authentification/",
+        "/api",
+        "/auth",
+        "/authentification",
         "/bibliotheque",
         "/chat",
         "/favoris",
         "/historique",
+        "/i",
         "/lecteur",
+        "/notifications",
         "/parametres",
         "/playlists",
         "/recherche",
-        "/spotify/",
+        "/spotify",
         "/statistiques",
       ],
     },
-    ...(sitemap ? { sitemap } : {}),
+    sitemap: `${getSiteOrigin()}/sitemap.xml`,
   };
 }
