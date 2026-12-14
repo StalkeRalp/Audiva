@@ -18,9 +18,8 @@ function sessionUser(session) {
 }
 
 function discardUnverifiedSession(client, session) {
-  if (session?.user && !isEmailVerified(session.user)) {
-    queueMicrotask(() => client.auth.signOut({ scope: "local" }).catch(() => {}));
-  }
+  if (session?.user && !isEmailVerified(session.user)) return true;
+  return false;
 }
 
 export default function AuthProvider({ children }) {
@@ -29,7 +28,7 @@ export default function AuthProvider({ children }) {
   const hydrateSocial = useSocialStore(state => state.hydrateCloud);
   useEffect(() => {
     if (!isSupabaseConfigured) { setSession(null, false, "missing-config"); return; }
-    let active = true, receivedAuthEvent = false;
+    let active = true, receivedAuthEvent = false, sessionCheck = null, clearingUnverifiedSession = false;
     let lastSessionCheck = 0;
     let client = null;
     let subscription = null;
@@ -42,25 +41,37 @@ export default function AuthProvider({ children }) {
 
     const refreshSession = async (force = false) => {
       if (!active || !navigator.onLine || !client) return;
+      if (sessionCheck) return sessionCheck;
       const now = Date.now();
       if (!force && now - lastSessionCheck < 1500) return;
       lastSessionCheck = now;
-      try {
-        const { data, error } = await client.auth.getSession();
-        if (!active) return;
-        if (error) {
-          // Keep local identity and stop background retries until connectivity returns.
-          goOffline();
-          return;
-        }
-        const verifiedUser = sessionUser(data.session);
-        discardUnverifiedSession(client, data.session);
-        setSession(verifiedUser, false, "ready");
-        client.auth.startAutoRefresh();
-      } catch {
-        if (!active) return;
-        goOffline();
-      }
+      sessionCheck = (async () => {
+        try {
+          const { data, error } = await client.auth.getSession();
+          if (!active) return;
+          if (error) { goOffline(); return; }
+          const unverified = discardUnverifiedSession(client, data.session);
+          if (unverified) {
+            // Stop the timer before clearing an unverified local session so it cannot
+            // race an SDK refresh that is already in progress.
+            client.auth.stopAutoRefresh();
+            setSession(null, false, "ready");
+            if (!clearingUnverifiedSession) {
+              clearingUnverifiedSession = true;
+              try { await client.auth.signOut({ scope: "local" }); }
+              catch (signOutError) {
+                if (signOutError?.name !== "AuthRefreshDiscardedError") throw signOutError;
+              } finally { clearingUnverifiedSession = false; }
+            }
+            return;
+          }
+          setSession(sessionUser(data.session), false, "ready");
+          client.auth.startAutoRefresh();
+        } catch {
+          if (active) goOffline();
+        } finally { sessionCheck = null; }
+      })();
+      return sessionCheck;
     };
 
     const startAuth = async () => {
@@ -84,11 +95,25 @@ export default function AuthProvider({ children }) {
           });
           subscription = authSubscription;
         }
-        const { data, error } = await client.auth.getSession();
+        if (sessionCheck) await sessionCheck;
+        if (!active) return;
+        sessionCheck = client.auth.getSession();
+        const { data, error } = await sessionCheck;
+        sessionCheck = null;
         if (!active) return;
         if (error) { goOffline(); return; }
         const verifiedUser = sessionUser(data.session);
-        discardUnverifiedSession(client, data.session);
+        if (discardUnverifiedSession(client, data.session)) {
+          client.auth.stopAutoRefresh();
+          setSession(null, false, "ready");
+          if (!clearingUnverifiedSession) {
+            clearingUnverifiedSession = true;
+            try { await client.auth.signOut({ scope: "local" }); }
+            catch (signOutError) { if (signOutError?.name !== "AuthRefreshDiscardedError") throw signOutError; }
+            finally { clearingUnverifiedSession = false; }
+          }
+          return;
+        }
         if (!data.session && useAuthStore.getState().status === "offline" && readOfflineAuthUser()) {
           setSession(readOfflineAuthUser(), false, "offline");
         } else if (!data.session) {

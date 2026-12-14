@@ -401,7 +401,9 @@ export function LecteurPersistant() {
           const actualDuration = Math.max(0, actualState.duration || 0) / 1000 || clock.duration;
           const isStaleZero = actualPosition < 0.25 && position > 2 && latest.currentTime > 1;
           const syncedPosition = isStaleZero ? position : actualPosition;
-          const atEnd = actualState.paused && actualDuration > 0 && syncedPosition >= actualDuration - 0.9;
+          // Spotify may briefly report `paused` with a stale position while the
+          // SDK is buffering or changing devices. Advance only at the actual end.
+          const atEnd = actualState.paused && actualDuration > 0 && syncedPosition >= actualDuration - 0.25;
           spotifyClock.current = { ...clock, position: syncedPosition, wall: Date.now(), duration: actualDuration, playing: !actualState.paused || atEnd || pendingPlay || startupGrace };
           setCurrentTime(syncedPosition);
           if (actualDuration) setDuration(actualDuration);
@@ -411,7 +413,7 @@ export function LecteurPersistant() {
       }
       // The SDK can occasionally omit its final paused state. Confirm the end
       // with the player itself, then run the same guarded queue handoff.
-      if (!clock.duration || position < clock.duration - 0.35 || now - spotifyEndProbeRef.current.checkedAt < 500) return;
+      if (!clock.duration || position < clock.duration - 0.25 || now - spotifyEndProbeRef.current.checkedAt < 500) return;
       spotifyEndProbeRef.current = { trackId: clock.trackId, checkedAt: now };
       const player = spotifyPlayerRef.current;
       if (!player || spotifyEndedTrackRef.current === clock.trackId) return;
@@ -419,7 +421,7 @@ export function LecteurPersistant() {
         const state = await player.getCurrentState();
         const track = state?.track_window?.current_track;
         if (track?.id !== clock.trackId) return;
-        if (state.paused && state.duration > 0 && state.position >= state.duration - 900) finishSpotifyTrack(track.id, track.uri);
+        if (state.paused && state.duration > 0 && state.position >= state.duration - 250) finishSpotifyTrack(track.id, track.uri);
       } catch { /* SDK event remains the primary end signal. */ }
     }, 100);
     return () => window.clearInterval(timer);

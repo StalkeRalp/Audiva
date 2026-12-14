@@ -63,6 +63,8 @@ function ConnexionForm() {
   const [error, setError] = useState(() => {
     const code = searchParams.get("erreur");
     return code === "google_exchange" ? "Google a validé la demande, mais Supabase n’a pas pu terminer l’échange du code. Vérifiez que le Client ID et le Client Secret du fournisseur Google dans Supabase proviennent du même client OAuth Web."
+      : code === "service" ? "Le service d’authentification a rencontré une erreur interne. Le lien n’est pas forcément expiré : réessayez plus tard ou contactez l’administrateur avec l’heure de la tentative."
+      : code === "annulee" ? "La connexion a été annulée. Vous pouvez réessayer quand vous le souhaitez."
       : code === "configuration" ? "Supabase n’est pas configuré dans .env."
       : code === "reseau" ? "La connexion au service d’authentification a été interrompue. Vérifiez Internet puis réessayez."
       : code ? "Le lien de confirmation a expiré ou n’est plus valide. Réessayez." : "";

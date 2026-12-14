@@ -8,6 +8,7 @@ export async function GET(request) {
   const flowId = url.searchParams.get("sb_flow_id");
   const next = safeLocalRedirect(url.searchParams.get("next"), "/accueil", { rejectAuthCallback: true });
   const requestedTheme = url.searchParams.get("theme");
+  const providerError = url.searchParams.get("error_code") || url.searchParams.get("error");
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const authCookies = [];
@@ -20,6 +21,13 @@ export async function GET(request) {
     }
     return response;
   };
+  if (providerError) {
+    if (providerError === "access_denied") return redirect("/authentification/connexion?erreur=annulee");
+    if (providerError === "unexpected_failure" || /server_error/i.test(providerError)) {
+      return redirect("/authentification/connexion?erreur=service");
+    }
+    return redirect("/authentification/connexion?erreur=confirmation");
+  }
   if (!supabaseUrl || !supabaseKey) return redirect("/authentification/connexion?erreur=configuration");
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     auth: { experimental: { appendPkceFlowIdToRedirects: true } },
@@ -35,11 +43,13 @@ export async function GET(request) {
       console.warn("[auth/callback] Supabase session exchange failed:", error.code || error.name || "unknown_error", error.status ?? "no_status");
       if (error.status === 401 || error.status === 403 || error.code === "bad_jwt") return redirect("/authentification/connexion?erreur=configuration");
       if (error.name === "AuthRetryableFetchError" || error.status === 0) return redirect("/authentification/connexion?erreur=reseau");
+      if (error.status >= 500 || error.code === "unexpected_failure") return redirect("/authentification/connexion?erreur=service");
     } catch (error) {
       console.warn("[auth/callback] Supabase session exchange threw:", error.code || error.name || "unknown_error");
       if (error.name === "AuthRetryableFetchError" || error.status === 0 || /fetch failed|network/i.test(error.message || "")) {
         return redirect("/authentification/connexion?erreur=reseau");
       }
+      if (error.status >= 500 || error.code === "unexpected_failure") return redirect("/authentification/connexion?erreur=service");
     }
   }
   return redirect("/authentification/connexion?erreur=confirmation");

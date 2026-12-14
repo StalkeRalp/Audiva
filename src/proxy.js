@@ -3,6 +3,18 @@ import { createServerClient } from "@supabase/ssr";
 import { shouldForwardRootAuthCode, VERCEL_PRODUCTION_ORIGIN } from "@/domaines/authentification/utilitaires/authRedirects.mjs";
 
 export async function proxy(request) {
+  const canonicalOrigin = new URL(VERCEL_PRODUCTION_ORIGIN);
+  const isVercelAlias = request.nextUrl.hostname.endsWith(".vercel.app") && request.nextUrl.origin !== canonicalOrigin.origin;
+  const isAuthRoute = request.nextUrl.pathname.startsWith("/auth/")
+    || request.nextUrl.pathname.startsWith("/authentification/")
+    || request.nextUrl.pathname.startsWith("/spotify/");
+  if (isVercelAlias && isAuthRoute) {
+    const canonicalUrl = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, canonicalOrigin);
+    const response = NextResponse.redirect(canonicalUrl);
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+    return response;
+  }
+
   // Supabase falls back to its configured Site URL when Google rejects the
   // external authorization-code exchange. Route that root-level error to the
   // sign-in screen instead of showing the generic expired-link message.

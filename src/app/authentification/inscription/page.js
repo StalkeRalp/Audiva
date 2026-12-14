@@ -46,6 +46,12 @@ function Field({ children, label, type = "text", name, autoComplete, icon }) {
 }
 
 function explainSignupError(error) {
+  if (error?.status >= 500 || error?.code === "unexpected_failure") {
+    return "Supabase a renvoyé une erreur interne pendant la création du compte. Vérifiez Authentication → Logs ainsi que le hook d’envoi d’e-mail ou le SMTP configuré. Le compte n’est pas confirmé tant que l’inscription ne réussit pas.";
+  }
+  if (error?.name === "AuthRetryableFetchError" || error?.name === "TimeoutError" || error?.status === 0) {
+    return "Supabase ne répond pas pour le moment. Vérifiez la connexion et l’état du service, puis réessayez. Aucun code de confirmation n’a été validé.";
+  }
   if (error?.code === "email_address_not_authorized") {
     return "Supabase bloque cet envoi : avec le service e-mail par défaut, seuls les membres de l’équipe du projet peuvent recevoir les confirmations. Configurez un serveur SMTP personnalisé dans Supabase pour envoyer aux autres adresses.";
   }

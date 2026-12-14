@@ -23,7 +23,7 @@ import { signOut, updateEmail, updatePassword } from "@/domaines/authentificatio
 import { loadCloudAccount, saveCloudAccount } from "@/services/supabase/account";
 import { promoEnabled, setPromoEnabled } from "@/domaines/lecteur/services/audivaPromo";
 
-const defaultProfile = { name: "", email: "", avatar: "", avatarPath: "", bio: "" };
+const defaultProfile = { name: "", email: "", phone: "", location: null, avatar: "", avatarPath: "", bio: "" };
 const defaultPreferences = {
   showStats: true,
   allowFriends: true,
@@ -50,6 +50,8 @@ export default function ParametresPage() {
   const [saveError, setSaveError] = useState("");
   const [cloudSyncMessage, setCloudSyncMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
+  const [locationError, setLocationError] = useState("");
+  const [locationBusy, setLocationBusy] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
   const [promoAdsEnabled, setPromoAdsEnabled] = useState(promoEnabled);
   const [cloudPreferences, setCloudPreferences] = useState({ sync_library_metadata: false, sync_listening_history: false, sync_favorites: false, sync_playlists: false, sync_recommendations: false });
@@ -60,7 +62,7 @@ export default function ParametresPage() {
       try {
         const stored = await loadProfileSettings();
         if (!active) return;
-        setProfile(current => ({ ...current, name: user?.user_metadata?.display_name || user?.email?.split("@")[0] || current.name, email: user?.email || "", ...stored?.profile, avatar: stored?.profile?.avatar || providerAvatar || current.avatar }));
+        setProfile(current => ({ ...current, name: user?.user_metadata?.display_name || user?.email?.split("@")[0] || current.name, email: user?.email || "", phone: user?.phone || current.phone || "", ...stored?.profile, phone: stored?.profile?.phone || user?.phone || "", avatar: stored?.profile?.avatar || providerAvatar || current.avatar }));
         setPreferences(current => ({ ...current, ...stored?.preferences }));
       } catch { if (active) setSaveError("Impossible de charger vos réglages sur cet appareil."); }
       if (!user?.id) return;
@@ -84,6 +86,26 @@ export default function ParametresPage() {
 
   const updateProfile = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
   const togglePreference = (key) => setPreferences((current) => ({ ...current, [key]: !current[key] }));
+
+  const detectLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError("La géolocalisation n’est pas disponible dans ce navigateur.");
+      return;
+    }
+    setLocationBusy(true);
+    setLocationError("");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        updateProfile("location", { latitude: coords.latitude, longitude: coords.longitude, accuracy: Math.round(coords.accuracy), capturedAt: new Date().toISOString() });
+        setLocationBusy(false);
+      },
+      error => {
+        setLocationError(error.code === 1 ? "Autorisez Audiva à accéder à votre position dans les réglages du navigateur." : "Position indisponible. Vérifiez la localisation de votre appareil et réessayez.");
+        setLocationBusy(false);
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 5 * 60 * 1000 },
+    );
+  };
 
   const save = async () => {
     try {
@@ -171,8 +193,21 @@ export default function ParametresPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Nom affiché" value={profile.name} onChange={(value) => updateProfile("name", value)} />
                 <Field label="E-mail" value={profile.email} type="email" onChange={(value) => updateProfile("email", value)} />
+                <Field label="Téléphone" value={profile.phone || ""} type="tel" onChange={(value) => updateProfile("phone", value)} placeholder="+33 6 12 34 56 78" />
                 <Field label="Biographie" value={profile.bio || ""} onChange={(value) => updateProfile("bio", value)} placeholder="Quelques mots sur vous" />
                 <Field label="Nouveau mot de passe" value={password} type="password" placeholder="••••••••" onChange={setPassword} />
+              </div>
+              <div className="mt-4 border border-white/10 bg-[#07101e]/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white">Position pour les formulaires</p>
+                    {profile.location ? <p className="mt-1 text-xs text-[#aebbd7]">Position enregistrée · {Number(profile.location.latitude).toFixed(5)}, {Number(profile.location.longitude).toFixed(5)} · précision ±{profile.location.accuracy || "—"} m</p> : <p className="mt-1 text-xs text-[#91a0bd]">Aucune position enregistrée. Audiva ne la demande qu’après votre clic.</p>}
+                  </div>
+                  <button type="button" onClick={detectLocation} disabled={locationBusy} className="border border-[#72eee7]/45 px-3 py-2 text-xs font-bold text-[#bffffa] disabled:opacity-50">{locationBusy ? "Localisation…" : profile.location ? "Actualiser ma position" : "Utiliser ma position"}</button>
+                </div>
+                {profile.location && <button type="button" onClick={() => updateProfile("location", null)} className="mt-3 text-xs font-semibold text-[#aebbd7] underline">Effacer la position enregistrée</button>}
+                <p className="mt-3 text-[11px] leading-5 text-[#8593ac]">Le navigateur demandera votre autorisation. La position est enregistrée dans votre espace privé pour préremplir les formulaires compatibles ; vous pouvez la supprimer ici.</p>
+                {locationError && <p role="alert" className="mt-2 text-xs text-rose-200">{locationError}</p>}
               </div>
               <button type="button" onClick={save} className="mt-5 bg-[#72eee7] px-4 py-3 text-sm font-extrabold text-[#061426] transition hover:brightness-110 active:scale-[.98]">Enregistrer les modifications</button>
               {saveError && <p role="alert" className="mt-3 text-sm font-medium text-rose-200">{saveError}</p>}
