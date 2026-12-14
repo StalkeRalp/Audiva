@@ -9,10 +9,10 @@ import CreatePlaylistButton from "@/domaines/playlists/composants/CreatePlaylist
 export default function TopPlaylistsSection({ playlists }) {
   const router = useRouter();
   return (
-    <section className="mt-12">
-      <div className="flex items-end justify-between gap-4">
+    <section className="home-playlists-section mt-12">
+      <div className="home-playlists-heading flex items-end justify-between gap-4">
         <div className="min-w-0 flex-1"><SectionHeader title="Top Playlists" subtitle="Vos playlists Audiva et Spotify" href="/bibliotheque?vue=playlists" /></div>
-        <div className="mb-6 shrink-0"><CreatePlaylistButton /></div>
+        <div className="home-playlists-create mb-6 shrink-0"><CreatePlaylistButton /></div>
       </div>
       
       <Carousel itemsPerView={4} gap="gap-4">

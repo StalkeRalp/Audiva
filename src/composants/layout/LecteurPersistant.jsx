@@ -9,12 +9,12 @@ import Image from "next/image";
 import { PochetteImage } from "@/composants/ui/PochetteImage";
 import { getTrackCover } from "@/utilitaires/getTrackCover";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Script from "next/script";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, Album01Icon, ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUp01Icon, BluetoothIcon, BluetoothNotConnectedIcon, Cancel01Icon, CastIcon, DeviceAccessIcon, FavouriteIcon, Mic01Icon, NextIcon, PauseIcon, PictureInPicture01Icon, PlayIcon, PreviousIcon, Queue01Icon, RepeatIcon, ShuffleIcon, Share01Icon, UserIcon, VolumeHighIcon, VolumeLowIcon, VolumeMute01Icon, MoreHorizontalIcon, Clock01Icon } from "@hugeicons/core-free-icons";
-import { isLocalTrack, useLecteurControlsStore, useLecteurStore } from "@/domaines/lecteur/stores/lecteurStore";
+import { flushPlayerStorage, isLocalTrack, useLecteurControlsStore, useLecteurStore } from "@/domaines/lecteur/stores/lecteurStore";
 import { clearSpotifyPlayback, flushQueuedSpotifySeek, getSpotifyPlayback, getSpotifyRemoteDeviceId, noteSpotifyPlaybackState, registerSpotifyPlayback, setSpotifyRemoteDevice, setSpotifyRemoteVolume, updateSpotifyPlaybackDevice } from "@/domaines/lecteur/services/spotifyPlayback";
 import { connectSpotify, getSpotifyAccessToken, hasSpotifySession, isSpotifyNetworkError, searchSpotify, spotifyHasStreamingScope, spotifyItem, spotifyRequest } from "@/domaines/statistiques/services/spotify";
 import { useUiStore } from "@/stores/uiStore";
@@ -27,6 +27,9 @@ import { claimWelcomePromo, countPromoSong, promoEnabled, updatePromoPlayback } 
 import { useAuthStore } from "@/domaines/authentification/stores/authStore";
 
 const bluetoothOutputPattern = /bluetooth|headphone|headset|airpod|wireless|écouteur|sony|jbl|bose|beats|soundcore|anker|marshall|wf-|wh-|buds/i;
+const subscribeToNothing = () => () => {};
+const getClientReadySnapshot = () => true;
+const getServerReadySnapshot = () => false;
 
 function createBoundedTransitionPlan(currentFacts, nextFacts, settings, mediaDuration, fixedTailSeconds = 0) {
   const plan = buildTransitionPlan(currentFacts, nextFacts, settings);
@@ -51,6 +54,7 @@ function sameMediaSource(actual, expected) {
 }
 
 export function LecteurPersistant() {
+  const clientReady = useSyncExternalStore(subscribeToNothing, getClientReadySnapshot, getServerReadySnapshot);
   const pathname = usePathname();
   const router = useRouter();
   const audioRef = useRef(null);
@@ -190,6 +194,24 @@ export function LecteurPersistant() {
     else state.handleTrackEnd();
   };
   const { currentTrack, queue, currentIndex, upNextQueue, queueSourceName, recentTracks, isPlaying, volume, isMuted, isShuffled, repeatMode, lyricsOpen, queueOpen, likedTrackIds, autoMixEnabled, autoMixMode, autoMixIntensity, autoMixBeatmatching, autoMixKeepEnds, play, pause, setCurrentTime, setDuration, setVolume, toggleMute, toggleShuffle, cycleRepeatMode, toggleLyrics, toggleQueue, toggleLike, nextTrack, previousTrack, handleTrackEnd, setCurrentTrack, removeFromQueue, removeUpNext, moveQueueItem, moveUpNext, playNext } = useLecteurControlsStore();
+  useEffect(() => {
+    const pauseBeforePageExit = () => {
+      const state = useLecteurStore.getState();
+      const media = audioRef.current;
+      const mediaTime = Number(media?.currentTime);
+      media?.pause();
+      promoAudioRef.current?.pause();
+      if (state.currentTrack?.provider === "spotify") pauseSpotifyPlayback();
+      useLecteurStore.setState({
+        isPlaying: false,
+        resumePlayback: false,
+        ...(Number.isFinite(mediaTime) && mediaTime >= 0 ? { currentTime: mediaTime } : {}),
+      });
+      flushPlayerStorage();
+    };
+    window.addEventListener("pagehide", pauseBeforePageExit);
+    return () => window.removeEventListener("pagehide", pauseBeforePageExit);
+  }, []);
   const startPromo = useCallback(async (continuation = null) => {
     if (!promoEnabled()) { continuation?.(); return false; }
     const audio = promoAudioRef.current;
@@ -1069,7 +1091,8 @@ export function LecteurPersistant() {
   const dropTrack = event => { const item = takeTrackDrop(event); if (item) { useLecteurStore.getState().addToQueue(item); setQueueTab('queue'); notifyQueue(`${item.title} ajouté à la file`); } };
   const isLecteurPage = pathname === "/lecteur";
   const track = currentTrack || { title: "Aucun titre", artist: "Choisissez votre musique" };
-  const cover = track.cover || track.image || "/placeholders/audio-cover.svg";
+  const hasPlayerContent = clientReady && Boolean(currentTrack || promoPlaying);
+  const cover = getTrackCover(track) || "/placeholders/audio-cover.svg";
   const isLocalVideoTrack = isLocalTrack(track) && (track.mediaType === "video" || track.fileInfo?.type?.startsWith("video/") || /\.mp4$/i.test(track.fileInfo?.name || ""));
 
   const controlClass = "flex h-9 w-9 items-center justify-center rounded-full text-[#c9d3e8] transition duration-150 hover:scale-110 hover:bg-white/10 hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-35";
@@ -1168,8 +1191,8 @@ export function LecteurPersistant() {
   }, [chooseCastDevice]);
 
   return <><audio ref={promoAudioRef} src="/voix/voice_preview_elisa%20-%20dynamic%20french.mp3" preload="auto" onLoadedMetadata={event => { const duration = Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0; setPromoDuration(duration); updatePromoPlayback({ duration }); }} onTimeUpdate={event => { const currentTime = event.currentTarget.currentTime || 0; setPromoTime(currentTime); updatePromoPlayback({ currentTime, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 }); }} onEnded={finishPromo} onError={finishPromo} aria-label="Publicité audio Audiva" />{!publicRoute && <Script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" strategy="afterInteractive" onReady={initializeCastSdk} onError={() => setCastSdkReady(false)} />}{spotifySdkEnabled && <Script src="https://sdk.scdn.co/spotify-player.js" strategy="afterInteractive" onReady={initializeSpotifySdk} onError={() => setQueueNotice("Le lecteur intégré n’a pas pu être chargé.")} />}<video data-audiva-media playsInline x-webkit-airplay="allow" ref={audioRef} className="audiva-persistent-media" style={videoRect && isLocalVideoTrack ? {position:"fixed",...videoRect,zIndex:20,objectFit:"contain",background:"#040609",borderRadius:videoRect.borderRadius} : {position:"fixed",width:1,height:1,opacity:0,pointerEvents:"none"}} src={isLocalTrack(track) ? track.streamUrl : undefined} preload={isLocalTrack(track) ? (isLocalVideoTrack ? "metadata" : "auto") : "none"} onPlaying={() => { const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { handoff.element?.pause(); handoff.element?.removeAttribute("src"); handoff.element?.load(); transitionHandoffRef.current = null; } useIntelligenceStore.getState().start(track,audioRef.current?.currentTime || 0); }} onTimeUpdate={handleAudioTimeUpdate} onSeeking={() => { listened.current.wall = 0; if (transitionStartedRef.current) cancelAutoMix(); }} onPause={() => { listened.current.wall = 0; }} onWaiting={() => { listened.current.wall = 0; }} onLoadedMetadata={(event) => { const audio = event.currentTarget; setQueueNotice(""); setDuration(audio.duration); const handoff = transitionHandoffRef.current; if (handoff?.id === track?.id) { audio.currentTime = Math.min(handoff.time, Number.isFinite(audio.duration) ? audio.duration : handoff.time); return; } const savedTime = useLecteurStore.getState().currentTime; if (savedTime > 0) audio.currentTime = Math.min(savedTime, Number.isFinite(audio.duration) ? audio.duration : savedTime); }} onError={() => { if (isLocalTrack(track) && track.streamUrl) { transitionHandoffRef.current?.element?.pause(); transitionHandoffRef.current = null; pause(); } }} onEnded={handleLocalMediaEnded} />
-    {!publicRoute && !playerVisible && <button className="audiva-player-restore" style={restorePosition ? { left: restorePosition.left, top: restorePosition.top, right: "auto", bottom: "auto" } : undefined} onPointerDown={beginRestoreDrag} onPointerMove={moveRestoreDrag} onPointerUp={endRestoreDrag} onPointerCancel={endRestoreDrag} onClick={() => { if (restoreSuppressClickRef.current) { restoreSuppressClickRef.current = false; return; } setPlayerVisible(true); }} aria-label="Afficher le lecteur · faire glisser pour déplacer">♫ <span>{track.title}</span> ↑</button>}
-    {!publicRoute && playerVisible && <>
+    {!publicRoute && hasPlayerContent && !playerVisible && <button className="audiva-player-restore" style={restorePosition ? { left: restorePosition.left, top: restorePosition.top, right: "auto", bottom: "auto" } : undefined} onPointerDown={beginRestoreDrag} onPointerMove={moveRestoreDrag} onPointerUp={endRestoreDrag} onPointerCancel={endRestoreDrag} onClick={() => { if (restoreSuppressClickRef.current) { restoreSuppressClickRef.current = false; return; } setPlayerVisible(true); }} aria-label="Afficher le lecteur · faire glisser pour déplacer">♫ <span>{track.title}</span> ↑</button>}
+    {!publicRoute && hasPlayerContent && playerVisible && <>
     {queueNotice && !queueOpen && <div role="status" className={`audiva-player-notice fixed bottom-24 right-3 z-[80] flex max-w-[min(480px,calc(100vw-24px))] items-center justify-between gap-3 rounded-2xl border border-[#76eee9]/30 bg-[#112139] px-4 py-3 text-sm font-semibold text-[#c8fffb] shadow-xl sm:right-5 ${playerStyle === "apple" ? "audiva-player-notice--apple" : ""}`}><span>{queueNotice}{spotifyNeedsConnection && <button type="button" className="ml-3 font-bold text-[#a6f6ef] underline underline-offset-2" onClick={() => connectSpotify({ returnTo: `${pathname}${window.location.search}`, resumePlayback: true }).catch((error) => setQueueNotice(error.message))}>Réassocier mon compte</button>}</span><button type="button" onClick={() => setQueueNotice("")} aria-label="Fermer le message du lecteur" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-white/10"><HugeiconsIcon icon={Cancel01Icon} size={16}/></button></div>}
     {lyricsOpen && <aside className="audiva-lyrics-overlay fixed bottom-[88px] sm:bottom-[96px] left-0 right-0 top-[72px] z-40 overflow-hidden bg-[#07132b] text-[#eff4ff] lg:left-64"><div className="audiva-lyrics-overlay-backdrop absolute inset-0 bg-[radial-gradient(circle_at_72%_10%,rgba(80,128,255,.28),transparent_32%),linear-gradient(135deg,#071120,#0b1730_58%,#060b18)]" /><div className="relative grid h-full grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px]"><section className="audiva-lyrics-overlay-main min-w-0 overflow-y-auto px-5 py-8 sm:px-10 lg:px-14"><div className="mx-auto max-w-4xl"><div className="flex items-start justify-between gap-5"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#a6f6ef]">Paroles synchronisées</p><p className="mt-2 text-sm font-semibold text-[#c3d0e8]">{track.title} · {track.artist}</p></div><button onClick={toggleLyrics} className={`${controlClass} border border-white/10 bg-[#07101e]`} aria-label="Fermer les paroles"><HugeiconsIcon icon={Cancel01Icon} size={20} /></button></div><LyricsPanel track={track}/></div></section><aside className="audiva-lyrics-overlay-side hidden h-full overflow-y-auto border-l border-white/[.08] bg-[#08101d] p-4 lg:block"><p className="text-xs font-bold uppercase tracking-[.14em] text-[#a6f6ef]">Lecture en cours</p><PochetteImage unoptimized src={cover} alt="" width={480} height={480} className="mt-4 aspect-square w-full object-cover rounded-2xl" /><p className="mt-4 text-lg font-black">{track.title}</p><p className="mt-1 text-sm text-[#aebbd7]">{track.artist}</p></aside></div></aside>}
     {queueOpen && <aside onDragOver={acceptTrackDrag} onDrop={dropTrack} role="dialog" aria-label="File d&apos;attente" className="audiva-queue fixed bottom-[160px] sm:bottom-[120px] right-3 top-[84px] z-50 flex w-[min(420px,calc(100vw-24px))] flex-col border border-white/10 bg-[#101626]/90 backdrop-blur-2xl rounded-3xl shadow-[-16px_0_45px_rgba(0,0,0,.38)] animate-in slide-in-from-right-5 duration-200">
@@ -1391,7 +1414,7 @@ export function LecteurPersistant() {
 
         <div className="flex items-center justify-between gap-2">
           <Link href="/lecteur" className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-sm">
+            <div className="audiva-player-mobile-cover relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-sm">
               <PochetteImage unoptimized src={promoPlaying ? "/hero-tendances.jpg" : cover} alt={promoPlaying ? "Pochette du message audio Audiva" : track.title} fill sizes="44px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">

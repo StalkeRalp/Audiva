@@ -35,12 +35,7 @@ export default function LecteurPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const [glassMode, setGlassMode] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("audiva-reader-glass") === "true");
   const [plasmaStyle, setPlasmaStyle] = useState(() => typeof window !== "undefined" ? window.localStorage.getItem("audiva-plasma-style") || "auto" : "auto");
-  useEffect(() => {
-    document.body.classList.toggle("reader-glass-mode", glassMode);
-    return () => document.body.classList.remove("reader-glass-mode");
-  }, [glassMode]);
   const track = promoPlaying ? { ...PROMO_TRACK, duration: promoPlayback.duration } : player.currentTrack;
   useEffect(() => {
     if (!notice) return;
@@ -65,7 +60,7 @@ export default function LecteurPage() {
   };
 
   const isVideo=track.mediaType === "video" || track.fileInfo?.type === "video/mp4" || /\.mp4$/i.test(track.fileInfo?.name || "");
-  return <main className={`now-playing ${isVideo ? "now-playing--video" : ""} ${!promoPlaying && panel !== "cover" ? "now-playing--expanded" : ""}`}>
+  return <main className={`now-playing ${isVideo ? "now-playing--video" : ""} ${!promoPlaying && panel !== "cover" ? "now-playing--expanded" : ""} ${panel === "lyrics" ? "now-playing--panel-lyrics" : ""} ${panel === "queue" ? "now-playing--panel-queue" : ""} ${panel === "info" ? "now-playing--panel-info" : ""}`}>
     <PlasmaBackground cover={coverFor(track)} style={plasmaStyle} />
     <div className="now-playing__giant-disc" aria-hidden="true" data-playing={player.isPlaying || promoPlaying}>
       <Image unoptimized src="/cd/cd5.png" alt="" fill sizes="(max-width: 767px) 180vw, 1450px" className="now-playing__giant-disc-image" draggable={false} />
@@ -84,7 +79,7 @@ export default function LecteurPage() {
       <p className="appearance-caption">AMBIANCE DU PLASMA</p>
       <div className="appearance-presets" role="group" aria-label="Choisir une ambiance de plasma">
         {[
-          ['auto','Auto','linear-gradient(135deg,#7c67e8,#65d8cd)'],['cover','Pochette dynamique','linear-gradient(135deg,#7c67e8,#65d8cd)'],['apple','Apple','linear-gradient(135deg,#559de5 0%,#8c83db 38%,#78d9c9 70%,#e9a9c2 100%)'],['ocean','Océan','linear-gradient(135deg,#126e89,#52ded2)'],['violet','Nébuleuse','linear-gradient(135deg,#5530a4,#e276d2)']
+          ['auto','Auto','linear-gradient(135deg,#7c67e8,#65d8cd)'],['cover','Pochette dynamique','linear-gradient(135deg,#7c67e8,#65d8cd)'],['apple','Apple','linear-gradient(135deg,#559de5 0%,#8c83db 38%,#78d9c9 70%,#e9a9c2 100%)']
         ].map(([id,label,swatch])=><button type="button" key={id} className={plasmaStyle===id?'is-selected':''} aria-pressed={plasmaStyle===id} onClick={()=>{setPlasmaStyle(id);localStorage.setItem("audiva-plasma-style",id);}}><span className={`appearance-swatch appearance-swatch--${id}`} style={{background:swatch}}><i/></span><span>{label}</span></button>)}
       </div>
       <div className="appearance-divider"/>
@@ -97,8 +92,6 @@ export default function LecteurPage() {
         <label className="automix-check"><input type="checkbox" checked={player.autoMixBeatmatching} disabled={!player.autoMixEnabled || player.autoMixMode==='crossfade'} onChange={event=>player.setAutoMixSettings({beatmatching:event.target.checked})}/>Synchroniser les tempos compatibles</label>
         <label className="automix-check"><input type="checkbox" checked={player.autoMixKeepEnds} disabled={!player.autoMixEnabled} onChange={event=>player.setAutoMixSettings({keepEnds:event.target.checked})}/>Conserver les fins des morceaux</label>
       </section>
-      <div className="appearance-divider"/>
-      <button type="button" className={`appearance-glass-card ${glassMode?'is-on':''}`} aria-pressed={glassMode} onClick={()=>{const next=!glassMode;setGlassMode(next);localStorage.setItem("audiva-reader-glass",String(next));}}><span className="appearance-glass-icon">✧</span><span><strong>Mode verre</strong><small>{glassMode?'Reflets activés sur l’interface':'Applique le verre à la navigation'}</small></span><i className="appearance-switch"/></button>
     </section>}
 
     <div className="now-playing__layout">{isVideo && <div className="now-playing__video-frame"><div id="audiva-video-slot"/><span>VIDÉO LOCALE · AUDIVA <button type="button" aria-label="Afficher la vidéo en plein écran" onClick={() => document.querySelector("[data-audiva-media]")?.requestFullscreen?.().catch(() => {})}>Plein écran ↗</button></span></div>}

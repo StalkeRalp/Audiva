@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -35,6 +35,10 @@ const defaultPreferences = {
   friendActivity: true,
   explicitContent: false,
 };
+const subscribePromoSetting = (listener) => {
+  window.addEventListener("audiva-promo-settings-changed", listener);
+  return () => window.removeEventListener("audiva-promo-settings-changed", listener);
+};
 
 export default function ParametresPage() {
   const { volume, setVolume } = useLecteurControlsStore();
@@ -53,7 +57,7 @@ export default function ParametresPage() {
   const [locationError, setLocationError] = useState("");
   const [locationBusy, setLocationBusy] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
-  const [promoAdsEnabled, setPromoAdsEnabled] = useState(promoEnabled);
+  const promoAdsEnabled = useSyncExternalStore(subscribePromoSetting, promoEnabled, () => true);
   const [cloudPreferences, setCloudPreferences] = useState({ sync_library_metadata: false, sync_listening_history: false, sync_favorites: false, sync_playlists: false, sync_recommendations: false });
 
   useEffect(() => {
@@ -150,8 +154,8 @@ export default function ParametresPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#060b18] pb-32 text-[#eff4ff]">
-        <section className="audiva-theme-banner relative isolate min-h-[300px] overflow-hidden border-b border-white/8 bg-[#081122] px-5 py-12 sm:px-10 lg:px-14">
+    <main className="audiva-settings-page min-h-screen bg-[#060b18] pb-32 text-[#eff4ff]">
+        <section className="audiva-settings-hero audiva-theme-banner relative isolate min-h-[300px] overflow-hidden border-b border-white/8 bg-[#081122] px-5 py-12 sm:px-10 lg:px-14">
           <Image src="/parametre1.jpg" alt="" fill priority className="-z-20 object-cover object-center opacity-60" />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#060b18_4%,rgba(6,11,24,.74)_48%,rgba(6,11,24,.3)),linear-gradient(180deg,transparent_45%,#060b18)]" />
           <div className="mx-auto flex min-h-[204px] max-w-[1500px] items-end gap-5">
@@ -166,7 +170,7 @@ export default function ParametresPage() {
           </div>
         </section>
 
-        <section className="mx-auto grid w-full max-w-[1500px] gap-5 px-4 py-8 sm:px-7 xl:grid-cols-[minmax(0,1fr)_320px] xl:px-9">
+        <section className="audiva-settings-layout mx-auto grid w-full max-w-[1500px] gap-5 px-4 py-8 sm:px-7 xl:grid-cols-[minmax(0,1fr)_320px] xl:px-9">
           <div className="space-y-5">
             <Panel icon={AccountSetting01Icon} title="Profil">
               <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
@@ -236,7 +240,7 @@ export default function ParametresPage() {
             <Panel icon={MusicNote01Icon} title="Lecture">
               <Toggle label="Lecture automatique" description="Lance une suggestion lorsque votre file d’attente est terminée." value={preferences.autoplay} onChange={() => togglePreference("autoplay")} />
               <Toggle label="Lecteur compact" description="Réduit les informations secondaires dans le lecteur fixe." value={preferences.compactPlayer} onChange={() => togglePreference("compactPlayer")} />
-              <Toggle label="Messages audio Audiva" description="Écoutez le message de présentation à la connexion et après sept morceaux. Modifiable après la première diffusion." value={promoAdsEnabled} onChange={() => { const next = !promoAdsEnabled; setPromoAdsEnabled(next); setPromoEnabled(next); }} />
+              <Toggle label="Messages audio Audiva" description="Écoutez le message de présentation à la connexion et après sept morceaux. Modifiable après la première diffusion." value={promoAdsEnabled} onChange={() => setPromoEnabled(!promoAdsEnabled)} />
             </Panel>
 
             <Panel icon={VolumeHighIcon} title="Préférences audio">

@@ -47,7 +47,7 @@ export const usePlaylistsStore = create(
         const likedPlaylist = {
           id,
           title: "Titres favoris",
-          cover: "/favoris2.jpg",
+          cover: "/pexels-sound-on-3756747.jpg",
           description: "Tous les morceaux que vous ajoutez à vos favoris.",
           visibility: "privée",
           owner: "Vous",

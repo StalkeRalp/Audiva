@@ -7,7 +7,7 @@ import { useSocialStore } from "@/domaines/social/stores/socialStore";
 
 export default function FriendsActivitySection() {
   const router = useRouter();
-  const activities = useSocialStore(state => state.activities).slice(0, 4);
+  const activities = useSocialStore(state => state.activities).slice(0, 30);
 
   return (
     <section className="audiva-friends-activity mt-12 rounded-2xl border border-white/10 bg-gradient-to-br from-[#1a2a4a] via-[#1a2750]/80 to-[#0f1a2e] p-6 sm:p-8 overflow-hidden relative">
@@ -26,7 +26,7 @@ export default function FriendsActivitySection() {
 
         <h3 className="text-xl font-bold text-white mb-2">{activities.length ? "Les dernières nouvelles de votre cercle" : "Retrouvez votre cercle musical"}</h3>
 
-        {activities.length ? <div className="mb-5 space-y-2">{activities.map(activity => <article key={activity.id} className="border border-white/10 bg-black/15 px-4 py-3"><p className="text-sm text-white"><strong>{activity.actor?.name || "Un ami"}</strong>{activity.activity_type === "listened" ? " a écouté" : activity.activity_type === "playlist_created" ? " a créé la playlist" : " a partagé une activité"}{activity.summary?.title && <> <strong>« {activity.summary.title} »</strong></>}{activity.summary?.artist && <span className="text-white/65"> · {activity.summary.artist}</span>}</p><small className="mt-1 block text-xs text-white/50">{activity.time}</small></article>)}</div> : <p className="text-sm text-white/70 mb-4">Aucune activité partagée pour le moment. Les écoutes ne s’affichent que si leur auteur a activé le partage dans ses paramètres.</p>}
+        {activities.length ? <div className="home-friends-activity-rail mb-5" role="list" aria-label="Activités récentes de vos amis">{activities.map(activity => <article key={activity.id} role="listitem" className="home-friends-activity-card border border-white/10 bg-black/15 px-4 py-3"><p className="text-sm text-white"><strong>{activity.actor?.name || "Un ami"}</strong>{activity.activity_type === "listened" ? " a écouté" : activity.activity_type === "playlist_created" ? " a créé la playlist" : " a partagé une activité"}{activity.summary?.title && <> <strong>« {activity.summary.title} »</strong></>}{activity.summary?.artist && <span className="text-white/65"> · {activity.summary.artist}</span>}</p><small className="mt-1 block text-xs text-white/50">{activity.time}</small></article>)}</div> : <p className="text-sm text-white/70 mb-4">Aucune activité partagée pour le moment. Les écoutes ne s’affichent que si leur auteur a activé le partage dans ses paramètres.</p>}
 
         <div className="flex flex-col sm:flex-row gap-3">
           <button

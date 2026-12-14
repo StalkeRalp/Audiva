@@ -481,6 +481,22 @@ html[data-theme="audiva"] .audiva-auth input:-webkit-autofill:focus {
   .now-playing__tools { gap: 2px; }
   .now-playing__tools > button { padding: 0 11px; }
 }
+
+html[data-theme="apple"] .audiva-settings-page { background: #f2f4f7 !important; color: #1b2738 !important; }
+html[data-theme="apple"] .audiva-settings-layout > div:first-child > section,
+html[data-theme="apple"] .audiva-settings-layout > aside { border-color: #d7dee8 !important; background: rgb(255 255 255 / .78) !important; box-shadow: 0 8px 24px rgb(23 39 61 / .06); backdrop-filter: blur(18px); }
+html[data-theme="apple"] .audiva-settings-layout :is(.text-white,[class*="text-[#eff4ff]"],[class*="text-[#aebbd7]"],[class*="text-[#91a0bd]"],[class*="text-[#b9c5d9]"]) { color: #263448 !important; }
+html[data-theme="apple"] .audiva-settings-layout :is(p.text-\[\#91a0bd\],p.text-\[\#aebbd7\]) { color: #58677c !important; }
+html[data-theme="apple"] .audiva-settings-layout input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+html[data-theme="apple"] .audiva-settings-layout textarea,
+html[data-theme="apple"] .audiva-settings-layout select { border-color: #cbd5e1 !important; background: #fff !important; color: #1e293b !important; }
+html[data-theme="apple"] .audiva-settings-layout input::placeholder,
+html[data-theme="apple"] .audiva-settings-layout textarea::placeholder { color: #718096 !important; }
+html[data-theme="apple"] .audiva-settings-layout .divide-white\/8 > :not([hidden]) ~ :not([hidden]),
+html[data-theme="apple"] .audiva-settings-layout .border-white\/8,
+html[data-theme="apple"] .audiva-settings-layout .border-white\/10 { border-color: #dce2ea !important; }
+html[data-theme="apple"] .audiva-settings-layout [role="switch"][aria-checked="false"] { background: #aab5c4 !important; }
+html[data-theme="apple"] .audiva-settings-layout [role="switch"][aria-checked="true"] { background: #49b9b0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .now-playing__artwork, .now-playing__panel, .now-playing__lyrics > button { transition: none; animation: none; }
 }
@@ -530,7 +546,50 @@ body.reader-glass-mode .audiva-topbar,body.reader-glass-mode .audiva-sidebar,bod
 .audiva-share-styles{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff08}.audiva-share-styles button{min-height:38px;border:1px solid transparent;border-radius:10px;color:#aeb9c8;font-size:12px;font-weight:650;transition:background .18s,color .18s,border-color .18s}.audiva-share-styles button[aria-pressed=true]{border-color:#76eee942;background:#76eee91b;color:#c4fffb}
 .audiva-share-dialog--apple{background:#f4f5f7;color:#171a20;border-color:#fff;box-shadow:0 28px 100px #0008}.audiva-share-dialog--apple>header small{color:#566273;font-size:11px;font-weight:700}.audiva-share-dialog--apple h2{font-size:30px;color:#171a20}.audiva-share-dialog--apple>header>button{border-color:#17202c20;background:#e9ebef;color:#303744;font-size:20px}.audiva-share-dialog--apple .audiva-share-editor{grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:34px}.audiva-share-dialog--apple .audiva-share-preview{max-width:350px}.audiva-share-dialog--apple .audiva-share-preview canvas{border-radius:22px;box-shadow:0 18px 44px #1114}.audiva-share-dialog--apple .audiva-share-modes{padding:5px;border:1px solid #17202c12;border-radius:14px;background:#e8eaee;gap:5px}.audiva-share-dialog--apple .audiva-share-modes button{min-height:43px;border-radius:10px;color:#454c57;font-size:14px;font-weight:650}.audiva-share-dialog--apple .audiva-share-modes button[aria-pressed=true]{background:#fff;color:#151a22;box-shadow:0 2px 8px #10182816}.audiva-share-dialog--apple section h3{color:#252b34;font-size:14px;font-weight:700}.audiva-share-dialog--apple .audiva-share-styles{border-color:#17202c12;background:#e8eaee}.audiva-share-dialog--apple .audiva-share-styles button{min-height:42px;color:#454c57;font-size:14px}.audiva-share-dialog--apple .audiva-share-styles button[aria-pressed=true]{border-color:#fff;background:#fff;color:#151a22;box-shadow:0 2px 8px #10182816}.audiva-share-dialog--apple .audiva-share-colors>button{width:36px;height:36px;border-color:#17202c20}.audiva-share-dialog--apple .audiva-share-colors>button[aria-pressed=true]{outline-color:#313943}.audiva-share-dialog--apple .audiva-share-colors label{color:#3f4856;font-size:13px}.audiva-share-dialog--apple .audiva-share-lines{border-color:#17202c18;background:#fff}.audiva-share-dialog--apple .audiva-share-lines button{padding:13px;font-size:16px;color:#596270}.audiva-share-dialog--apple .audiva-share-lines button[aria-pressed=true]{background:#17202c;color:#fff}.audiva-share-dialog--apple .audiva-share-select-hint,.audiva-share-dialog--apple .audiva-share-help{color:#68717e;font-size:13px}.audiva-share-dialog--apple .audiva-share-actions button{min-height:46px;border-color:#17202c20;border-radius:14px;font-size:14px;font-weight:650}.audiva-share-dialog--apple .audiva-share-actions button:first-child{border-color:#111820;background:#111820;color:#fff}.audiva-share-dialog--apple .audiva-share-actions button+button{background:#fff;color:#202630}
 @media(max-width:640px){.audiva-share-dialog--apple{padding:18px}.audiva-share-dialog--apple .audiva-share-editor,.audiva-share-dialog--apple .audiva-share-editor--lyrics{display:flex;flex-direction:column;gap:16px}.audiva-share-dialog--apple .audiva-share-preview,.audiva-share-dialog--apple .audiva-share-editor--lyrics .audiva-share-preview{display:block;width:min(100%,250px);max-width:250px;margin:0 auto}.audiva-share-dialog--apple h2{font-size:25px}.audiva-share-dialog--apple .audiva-share-lines{max-height:32dvh}.audiva-share-dialog--apple .audiva-share-lines button{font-size:18px;padding:14px}.audiva-share-dialog--apple .audiva-share-help{font-size:12px;margin:14px 0}.audiva-share-dialog--apple .audiva-share-actions{gap:9px}.audiva-share-dialog--apple .audiva-share-actions button{width:100%}}
-.now-playing__transport .now-playing__play,.now-playing__transport .now-playing__play:hover,.now-playing__transport .now-playing__play:focus-visible{background:#76eee9!important;color:#071523!important;border:1px solid #a6f6ef!important;box-shadow:0 6px 24px #76eee944,inset 0 1px 0 #ffffff70}
+
+@media (max-width: 639px) {
+  .now-playing--panel-info .now-playing__layout { height: calc(100dvh - 150px); }
+  .now-playing--panel-info .now-playing__panel > div:has(> .grid) { padding: 0 2px max(16px, env(safe-area-inset-bottom)); }
+  .now-playing--panel-info .now-playing__panel > div:has(> .grid) > div { gap: 10px; }
+}
+
+/* Paramètres : layout mobile plus compact, lisible et adapté au toucher. */
+@media (max-width: 639px) {
+  .audiva-settings-page { min-height: 100dvh; padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .audiva-settings-hero { min-height: 0 !important; padding: 18px 16px 22px !important; }
+  .audiva-settings-hero > div.mx-auto { min-height: 110px; align-items: flex-end; gap: 12px; }
+  .audiva-settings-hero > div.mx-auto > div:first-child { width: 54px; height: 54px; }
+  .audiva-settings-hero > div.mx-auto > div:first-child svg { width: 29px; height: 29px; }
+  .audiva-settings-hero h1 { margin-top: 4px; font-size: clamp(28px, 8vw, 38px); line-height: 1; }
+  .audiva-settings-hero p:last-child { max-width: 260px; margin-top: 7px; font-size: 12px; line-height: 1.45; }
+  .audiva-settings-layout { display: flex; flex-direction: column; gap: 14px; padding: 14px 12px 28px !important; }
+  .audiva-settings-layout > div:first-child { display: flex; flex-direction: column; gap: 12px; }
+  .audiva-settings-layout > div:first-child > section,
+  .audiva-settings-layout > aside { border-radius: 16px; padding: 15px 14px; }
+  .audiva-settings-layout > div:first-child > section > div:first-child { gap: 10px; padding-bottom: 12px; }
+  .audiva-settings-layout > div:first-child > section > div:first-child h2 { font-size: 16px; }
+  .audiva-settings-layout .grid.gap-3.sm\:grid-cols-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .audiva-settings-layout input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+  .audiva-settings-layout select { min-height: 46px; font-size: 16px; }
+  .audiva-settings-layout textarea { min-height: 96px; font-size: 16px; }
+  .audiva-settings-layout button:not([role="switch"]) { min-height: 42px; }
+  .audiva-settings-layout [role="switch"] { min-width: 48px; min-height: 28px; }
+  .audiva-settings-layout .flex.items-center.justify-between.gap-4.py-4 { align-items: flex-start; gap: 12px; }
+  .audiva-settings-layout .flex.items-center.justify-between.gap-4.py-4 > div { min-width: 0; }
+  .audiva-settings-layout .flex.items-center.justify-between.gap-4.py-4 p:first-child { font-size: 13px; line-height: 1.4; }
+  .audiva-settings-layout .flex.items-center.justify-between.gap-4.py-4 p + p { font-size: 11px; line-height: 1.5; }
+  .audiva-settings-layout .settings-audio-volume { padding-bottom: 8px; }
+  .audiva-settings-layout > aside { position: static !important; }
+}
+@media (max-width: 380px) {
+  .audiva-settings-hero > div.mx-auto { min-height: 96px; }
+  .audiva-settings-hero > div.mx-auto > div:first-child { width: 46px; height: 46px; }
+  .audiva-settings-layout { padding-inline: 9px !important; }
+  .audiva-settings-layout > div:first-child > section,
+  .audiva-settings-layout > aside { padding: 13px 11px; }
+}
+.now-playing__transport .now-playing__play,.now-playing__transport .now-playing__play:hover,.now-playing__transport .now-playing__play:focus-visible{background:#76eee9!important;color:#071523!important;border:2px solid #a6f6ef!important;box-shadow:0 6px 24px #76eee944,inset 0 1px 0 #ffffff70}
+.now-playing__transport .now-playing__repeat svg,.now-playing__transport .now-playing__repeat svg *{stroke-width:2.4px!important}
 .now-playing__transport .now-playing__play svg,.now-playing__transport .now-playing__play svg *{color:#071523!important;fill:#071523!important;stroke:#071523!important}
 .now-playing__transport .now-playing__play:focus-visible{outline:3px solid #fff;outline-offset:4px}
 
@@ -598,6 +657,87 @@ body.reader-glass-mode .audiva-topbar,body.reader-glass-mode .audiva-sidebar,bod
   }
 }
 
+/* Cleaner Apple treatment for the mobile library banner and player artwork. */
+@media (max-width: 639px) {
+  html[data-theme="apple"] .audiva-library-hero {
+    padding: 20px 14px 22px !important;
+    background: #eef2f6 !important;
+  }
+  html[data-theme="apple"] .audiva-library-hero > img { opacity: .16 !important; filter: saturate(.55); }
+  html[data-theme="apple"] .audiva-library-hero-shade {
+    background: linear-gradient(100deg,rgba(246,248,251,.91),rgba(240,244,248,.82)),
+      linear-gradient(180deg,rgba(239,243,247,.84),rgba(239,243,247,.96)) !important;
+  }
+  html[data-theme="apple"] .audiva-library-hero-copy { width: 100%; align-items: center !important; gap: 12px !important; }
+  html[data-theme="apple"] .audiva-library-hero-icon {
+    width: 76px !important;
+    height: 76px !important;
+    flex: 0 0 76px;
+    background: linear-gradient(145deg,#e1edf8,#f8fafc) !important;
+    border: 1px solid #d3dfeb;
+    box-shadow: 0 8px 22px rgb(43 67 97 / .12) !important;
+  }
+  html[data-theme="apple"] .audiva-library-hero-icon svg { width: 34px; height: 34px; color: #167f91 !important; }
+  html[data-theme="apple"] .audiva-library-hero-copy > div:last-child { min-width: 0; }
+  html[data-theme="apple"] .audiva-library-hero-copy > div:last-child > p:first-child { color: #4b677e !important; font-size: 9px; letter-spacing: .1em; }
+  html[data-theme="apple"] .audiva-library-hero-copy h1 { margin-top: 5px !important; font-size: clamp(26px,7.5vw,30px) !important; line-height: 1.06; letter-spacing: -.045em !important; color: #172536 !important; }
+  html[data-theme="apple"] .audiva-library-hero-copy > div:last-child > p:last-child { margin-top: 7px !important; color: #526274 !important; font-size: 12px; line-height: 1.4; }
+  html[data-theme="apple"] .audiva-library-hero-copy > div:last-child > p:last-child b { color: #172536 !important; }
+  html[data-theme="apple"] .audiva-library-hero-actions { width: 100%; display: grid !important; grid-template-columns: 1fr; gap: 8px !important; }
+  html[data-theme="apple"] .audiva-library-hero-actions > button { width: 100%; min-height: 46px; justify-content: center; border-radius: 12px; font-size: 13px; font-weight: 700; }
+
+  .audiva-player-mobile-cover {
+    width: 48px !important;
+    height: 48px !important;
+    flex: 0 0 48px;
+    border: 0 !important;
+    border-radius: 13px !important;
+    background: linear-gradient(140deg,#8de8e4,#86aaf3 55%,#d8e7fa) !important;
+    box-shadow: 0 4px 13px rgb(0 0 0 / .24),0 0 0 1px rgb(255 255 255 / .28) !important;
+  }
+  .audiva-player-mobile-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(255 255 255 / .62);
+    border-radius: inherit;
+    box-shadow: inset 0 1px 2px rgb(255 255 255 / .28);
+    pointer-events: none;
+  }
+  .audiva-player-mobile-cover img { border-radius: 12px; object-fit: cover; }
+  .audiva-player--apple .audiva-player-mobile-cover {
+    box-shadow: 0 4px 13px rgb(31 50 75 / .22),0 0 0 1px rgb(67 104 151 / .22) !important;
+  }
+}
+
+html[data-theme="apple"] .audiva-library-hero {
+  background: #eef2f6 !important;
+  color: #172536 !important;
+}
+html[data-theme="apple"] .audiva-library-hero > img { opacity: .2 !important; filter: saturate(.62); }
+html[data-theme="apple"] .audiva-library-hero-shade {
+  background: linear-gradient(100deg,rgba(246,248,251,.86),rgba(240,244,248,.72)),
+    linear-gradient(180deg,rgba(239,243,247,.7),rgba(239,243,247,.94)) !important;
+}
+html[data-theme="apple"] .audiva-library-hero :is(h1,p) { color: #172536 !important; text-shadow: none !important; }
+html[data-theme="apple"] .audiva-library-hero :is(.audiva-library-hero-primary,.audiva-library-hero-secondary) {
+  border: 1px solid #cbd6e1 !important;
+  background: #f8fafc !important;
+  color: #203247 !important;
+  box-shadow: 0 5px 14px rgb(37 59 84 / .09);
+}
+html[data-theme="apple"] .audiva-library-hero .audiva-library-hero-primary {
+  border-color: #087f85 !important;
+  background: linear-gradient(135deg,#108b91,#087f85) !important;
+  color: #fff !important;
+}
+html[data-theme="apple"] .audiva-library-hero-icon {
+  background: linear-gradient(145deg,#e1edf8,#f8fafc) !important;
+  border: 1px solid #d3dfeb;
+  box-shadow: 0 10px 26px rgb(43 67 97 / .14) !important;
+}
+html[data-theme="apple"] .audiva-library-hero-icon svg { color: #167f91 !important; }
+
 .audiva-import-panel {
   background-image: linear-gradient(110deg, rgb(5 12 25 / .96), rgb(5 12 25 / .82) 58%, rgb(5 12 25 / .64)), url("/recherche2.jpg");
   background-position: center;
@@ -644,7 +784,7 @@ html[data-theme="apple"] .now-playing__identity div>span{font-weight:500}
 html[data-theme="apple"] .now-playing__mix-button{border-color:#66aaa94d;background:linear-gradient(115deg,#d9f4f0,#e9e5fa);color:#162433}
 html[data-theme="apple"] .now-playing__mix-button:not(:disabled):hover{background:linear-gradient(115deg,#c7ece6,#ddd7f4)}
 .now-playing__appearance>header{margin-bottom:10px!important}
-.appearance-presets{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.appearance-presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .appearance-presets>button{gap:5px;padding:5px 3px;font-size:10px}
 .appearance-swatch{width:36px;height:36px}
 .appearance-divider{margin:9px 0}
@@ -957,6 +1097,27 @@ img, video, canvas, iframe { max-width: 100%; }
   .audiva-mobile-menu { max-height: 54dvh; }
 }
 
+@media (max-width: 639px) {
+  .audiva-mobile-nav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 72px;
+    padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border-radius: 18px 18px 0 0;
+  }
+  .audiva-mobile-link {
+    flex: 1 1 0;
+    min-height: 56px;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 750;
+  }
+  .audiva-mobile-link svg { width: 22px; height: 22px; }
+}
+
 @media (hover: none) and (pointer: coarse) {
   .audiva-app main .audiva-music-card button[class*="opacity-0"],
   .audiva-app main article.group button[class*="opacity-0"],
@@ -1168,6 +1329,160 @@ html[data-theme="apple"] body.reader-glass-mode .audiva-mobile-menu-link[aria-cu
   }
 }
 
+/* Compact phone layout for the immersive player: size artwork and controls to
+   the actual viewport and keep the site navigation clear of the player tools. */
+@media (max-width: 639px) {
+  .audiva-app main.now-playing {
+    min-height: calc(100dvh - 58px);
+    padding: 10px 16px calc(88px + env(safe-area-inset-bottom));
+    overflow-x: clip;
+  }
+  .now-playing__header {
+    gap: 6px;
+    margin-bottom: clamp(8px, 1.4dvh, 14px);
+  }
+  .now-playing__header .now-playing__icon {
+    width: 38px;
+    height: 38px;
+  }
+  .now-playing__source { flex: 1; }
+  .now-playing__source > span { font-size: 7px; letter-spacing: .12em; }
+  .now-playing__source p { max-width: 30vw; font-size: 10px; }
+  .now-playing__record { width: min(100%, 400px); }
+  .now-playing__artwork {
+    width: min(64vw, 30dvh, 280px);
+    max-width: 280px;
+    min-width: 0;
+    margin: 0 auto 16px;
+    border-radius: 15px;
+  }
+  .now-playing__identity { gap: 10px; }
+  .now-playing__identity h1 { font-size: clamp(20px, 6vw, 26px); }
+  .now-playing__identity p { margin-top: 3px; font-size: 15px; }
+  .now-playing__identity div > span { font-size: 10px; }
+  .now-playing__identity > .now-playing__icon { width: 42px; height: 42px; }
+  .now-playing__timeline { margin-top: 10px; }
+  .now-playing__timeline .elastic-slider__hit { min-height: 34px; }
+  .now-playing__times { font-size: 10px; }
+  .now-playing__transport { gap: 4px; margin: 8px 0 8px; }
+  .now-playing__transport > .now-playing__icon { width: 42px; height: 42px; }
+  .now-playing__transport .now-playing__skip { width: 43px; height: 43px; }
+  .now-playing__transport .now-playing__skip svg { width: 29px; height: 29px; }
+  .now-playing__transport .now-playing__play { width: 64px; height: 64px; }
+  .now-playing__transport .now-playing__play svg { width: 36px; height: 36px; }
+  .now-playing__volume { gap: 3px; }
+  .now-playing__volume .now-playing__icon { width: 28px; height: 34px; }
+  .now-playing__tools {
+    width: min(100%, 400px);
+    justify-content: space-around;
+    gap: 2px;
+    margin-top: 12px;
+    padding: 4px;
+  }
+  .now-playing__tools > button:not(.audiva-share-trigger) {
+    min-width: 0;
+    min-height: 36px;
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .now-playing__giant-disc { top: 43%; width: 150vw; min-width: 0; opacity: .2; }
+  .now-playing--expanded .now-playing__layout { gap: 16px; }
+  .now-playing__panel { padding-top: 14px; }
+}
+@media (max-width: 639px) and (max-height: 740px) {
+  .audiva-app main.now-playing { padding-top: 6px; }
+  .now-playing__header { margin-bottom: 6px; }
+  .now-playing__artwork { width: min(58vw, 25dvh, 230px); margin-bottom: 10px; }
+  .now-playing__transport { margin-block: 5px; }
+  .now-playing__transport .now-playing__play { width: 56px; height: 56px; }
+  .now-playing__tools { margin-top: 8px; }
+}
+@media (max-width: 639px) {
+  .audiva-player .audiva-output-button--mobile,
+  .audiva-player .audiva-cast-button--mobile,
+  .audiva-player button[aria-label="Ouvrir le mini-player flottant"],
+  .audiva-player .audiva-player-style-button--mobile { display: none !important; }
+  .audiva-player .audiva-player-controls { justify-content: flex-end; }
+  .now-playing__header {
+    width: 100%;
+    max-width: 420px;
+    gap: 5px;
+  }
+  .now-playing__source { display: none; }
+  .now-playing__header > .now-playing__icon { width: 34px; height: 34px; }
+  .now-playing__header > .audiva-share-trigger { width: 34px; min-width: 34px; height: 34px; flex: 0 0 34px; padding: 7px; }
+  body:has(.now-playing--panel-lyrics) { overflow: hidden; }
+  body:has(.now-playing--panel-lyrics) .audiva-topbar,
+  body:has(.now-playing--panel-lyrics) .audiva-mobile-nav { display: none !important; }
+  .now-playing--panel-lyrics {
+    position: fixed !important;
+    z-index: 80 !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .now-playing--panel-lyrics > .now-playing__header,
+  .now-playing--panel-lyrics .now-playing__record { display: none !important; }
+  .now-playing--panel-lyrics .now-playing__layout { display: block !important; width: 100%; height: 100%; max-width: none; margin: 0; }
+  .now-playing--panel-lyrics .now-playing__panel {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    min-height: 0;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    padding: 0;
+    animation: none;
+  }
+  .now-playing--panel-lyrics .now-playing__panel > header { flex: 0 0 auto; gap: 12px; padding: 2px 0 14px; }
+  .now-playing--panel-lyrics .now-playing__panel > header h2 { margin: 0; font-size: 26px; }
+  .now-playing--panel-lyrics .now-playing__panel > header .now-playing__icon { width: 42px; height: 42px; }
+  .now-playing--panel-lyrics .audiva-lyrics-panel { flex: 1 1 auto; width: 100%; min-height: 0; max-height: none; overflow: hidden; }
+  .now-playing--panel-lyrics .audiva-lyrics-panel > header { flex: 0 0 auto; padding: 8px 0 12px; }
+  .now-playing--panel-lyrics .audiva-lyrics-scroll { flex: 1 1 auto; width: 100%; min-height: 0; max-height: none; padding: 10px 2px 35px; }
+  .now-playing--panel-lyrics .audiva-lyrics-scroll > button { font-size: clamp(21px, 6vw, 29px); line-height: 1.42; padding: 9px 0; }
+  .now-playing--panel-lyrics .audiva-lyrics-panel > footer { flex: 0 0 auto; padding: 10px 0 max(8px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 639px) {
+  .now-playing--panel-queue .now-playing__layout { display: flex !important; height: calc(100dvh - 170px); min-height: 0; flex-direction: column; justify-content: flex-start; gap: 10px; overflow: hidden; }
+  .now-playing--panel-queue .now-playing__record { display: flex; width: 100%; flex: 0 0 auto; flex-direction: column; margin: 0; }
+  .now-playing--panel-queue .now-playing__artwork { display: none; }
+  .now-playing--panel-queue .now-playing__identity { display: none; }
+  .now-playing--panel-queue .now-playing__timeline { display: none; }
+  .now-playing--panel-queue .now-playing__transport { display: none; }
+  .now-playing--panel-queue .now-playing__volume { display: none; }
+  .now-playing--panel-queue .now-playing__tools { width: 100%; flex: 0 0 auto; margin: 0; }
+  .now-playing--panel-queue .now-playing__panel { display: flex; width: 100%; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden; margin: 0; border: 0; padding: 8px 0 0; }
+  .now-playing--panel-queue .now-playing__panel > header { flex: 0 0 auto; padding: 4px 0 12px; }
+  .now-playing--panel-queue .now-playing__queue { max-height: none; min-height: 0; flex: 1 1 auto; overflow-y: auto; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .now-playing--panel-queue .now-playing__queue-track { gap: 10px; padding: 10px 4px; }
+  .now-playing--panel-queue .now-playing__queue-track img { width: 46px; height: 46px; }
+  .now-playing--panel-queue .now-playing__queue-track strong { font-size: 13px; }
+}
+@media (max-width: 639px) {
+  .now-playing--panel-info .now-playing__layout { display: flex !important; height: calc(100dvh - 170px); min-height: 0; flex-direction: column; justify-content: flex-start; gap: 10px; overflow: hidden; }
+  .now-playing--panel-info .now-playing__record { display: flex; width: 100%; flex: 0 0 auto; flex-direction: column; margin: 0; }
+  .now-playing--panel-info .now-playing__artwork,
+  .now-playing--panel-info .now-playing__identity,
+  .now-playing--panel-info .now-playing__timeline,
+  .now-playing--panel-info .now-playing__transport,
+  .now-playing--panel-info .now-playing__volume { display: none; }
+  .now-playing--panel-info .now-playing__tools { width: 100%; flex: 0 0 auto; margin: 0; }
+  .now-playing--panel-info .now-playing__panel { display: flex; width: 100%; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden; margin: 0; border: 0; padding: 8px 0 0; }
+  .now-playing--panel-info .now-playing__panel > header { flex: 0 0 auto; padding: 4px 0 12px; }
+  .now-playing--panel-info .now-playing__panel > div:has(> .grid) { max-height: none; min-height: 0; flex: 1 1 auto; overflow-y: auto; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .now-playing--panel-info .now-playing__panel > div:has(> .grid) > div { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Render the statistics tab like the dedicated /statistiques page. */
 .audiva-bibliotheque:has(.music-intelligence) {
   padding-inline: 16px;
@@ -1235,6 +1550,114 @@ html[data-theme="apple"] body .music-intelligence .mi-donut-legend button[aria-p
   background: #eaf6f5 !important;
 }
 html[data-theme="apple"] body .music-intelligence .mi-donut-detail { color: #626b78 !important; }
+
+/* Accueil: denser ranking and a heading that does not collapse around the
+   playlist creation control on phone screens. */
+.home-top30-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid rgb(255 255 255 / .08);
+  color: #8eece5;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background .18s ease, color .18s ease;
+}
+.home-top30-toggle:hover { background: rgb(255 255 255 / .045); color: #fff; }
+@media (max-width: 700px) {
+  .home-listening-stats-title { gap: 9px; font-size: clamp(19px, 5.8vw, 23px) !important; line-height: 1.25; }
+  .home-listening-stats-title svg { width: 23px; height: 23px; flex: 0 0 23px; }
+  .home-listening-stat { gap: 9px; padding: 12px 10px; }
+  .home-listening-stat-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .home-listening-stat-icon svg { width: 19px; height: 19px; }
+  .home-listening-stat-label { font-size: 10px !important; letter-spacing: .035em; }
+  .home-listening-stat-value { font-size: 14px !important; }
+  .home-friends-activity-card { min-height: 128px; padding: 11px 10px; }
+  .home-friends-activity-card p { font-size: 13px !important; line-height: 1.4; }
+  .home-friends-activity-card small { font-size: 11px !important; }
+  .audiva-reading-page .home-top30-list > div > .group {
+    min-height: 76px;
+    gap: 10px;
+    padding: 11px 10px;
+  }
+  .audiva-reading-page .home-top30-list > div > .group > div:first-child { width: 27px; }
+  .audiva-reading-page .home-top30-list > div > .group > div:nth-child(2) { gap: 10px; }
+  .audiva-reading-page .home-top30-list > div > .group > div:nth-child(2) > div:first-child {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+  }
+  .audiva-reading-page .home-top30-list h3,
+  .audiva-reading-page .home-trending-list h3 { font-size: 15px !important; line-height: 1.35; }
+  .audiva-reading-page .home-top30-list .group > div:nth-child(2) p,
+  .audiva-reading-page .home-trending-list .group > div:nth-child(2) p { font-size: 13px !important; }
+  .audiva-reading-page .home-top30-list .group > div:last-child,
+  .audiva-reading-page .home-trending-list .group > div:last-child { opacity: 1; }
+  .audiva-reading-page .home-top30-list .group > div:last-child button,
+  .audiva-reading-page .home-trending-list .group > div:last-child button { min-width: 34px; min-height: 38px; padding: 6px; }
+  .home-top30-toggle { min-height: 50px; font-size: 15px; }
+  .home-playlists-heading { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .home-playlists-heading > div:first-child { width: 100%; }
+  .home-playlists-heading > div:first-child > div { margin-top: 0; margin-bottom: 12px; align-items: center; }
+  .home-playlists-heading h2 { font-size: 26px !important; line-height: 1.2; }
+  .home-playlists-heading p { max-width: 30ch; font-size: 15px !important; line-height: 1.45; }
+  .home-playlists-create { margin: 0 0 16px !important; align-self: flex-start; }
+  .home-playlists-create > button { min-height: 46px; padding: 11px 16px; font-size: 14px; }
+  .home-playlists-section .audiva-carousel > div { width: min(72vw, 250px); }
+  .home-playlists-section .audiva-music-card { padding: 10px; }
+}
+html[data-theme="apple"] .home-top30-toggle { border-color: #dfe4eb; color: #176f83; }
+html[data-theme="apple"] .home-top30-toggle:hover { background: #f1f6f8; color: #17263a; }
+html[data-theme="apple"] .home-top30-list,
+html[data-theme="apple"] .home-trending-list { border-color: #dce2e9 !important; background: #fff !important; }
+html[data-theme="apple"] .home-top30-list .group:hover,
+html[data-theme="apple"] .home-trending-list .group:hover { background: #f3f6f9 !important; }
+html[data-theme="apple"] .home-top30-list h3,
+html[data-theme="apple"] .home-trending-list h3 { color: #1d2939 !important; }
+html[data-theme="apple"] .home-top30-list p,
+html[data-theme="apple"] .home-trending-list p { color: #59677a !important; }
+html[data-theme="apple"] .home-trending-list > div:nth-child(2) { color: #586579 !important; border-color: #e2e6ec !important; }
+html[data-theme="apple"] .home-top30-list .divide-y > :not([hidden]) ~ :not([hidden]),
+html[data-theme="apple"] .home-trending-list .divide-y > :not([hidden]) ~ :not([hidden]) { border-color: #e9edf2 !important; }
+.home-listening-stats-frame { box-shadow: 0 16px 38px rgb(0 0 0 / .12); }
+.home-listening-stat { border-right: 1px solid rgb(255 255 255 / .08); border-bottom: 1px solid rgb(255 255 255 / .08); }
+.home-listening-stat:nth-child(2n) { border-right: 0; }
+.home-listening-stat:nth-last-child(-n+2) { border-bottom: 0; }
+.home-friends-activity-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 2px 1px 10px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(114 238 231 / .45) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.home-friends-activity-card { flex: 0 0 calc((100% - 12px) / 2); min-width: 0; min-height: 116px; scroll-snap-align: start; }
+.home-friends-activity-card p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+html[data-theme="apple"] .home-listening-stats-title { color: #172335 !important; }
+html[data-theme="apple"] .home-listening-stats-frame { border-color: #dce3eb !important; background: #fff !important; box-shadow: 0 12px 32px rgb(24 42 64 / .07); }
+html[data-theme="apple"] .home-listening-stat { border-color: #e6ebf1; }
+html[data-theme="apple"] .home-listening-stat-label { color: #59677a !important; }
+html[data-theme="apple"] .home-listening-stat-value { color: #176f83 !important; }
+html[data-theme="apple"] .home-friends-activity-card { border-color: #dce3eb !important; background: rgb(255 255 255 / .75) !important; }
+html[data-theme="apple"] .home-friends-activity-card p { color: #263448 !important; }
+html[data-theme="apple"] .home-friends-activity-card small { color: #68778a !important; }
+@media (max-width: 700px) {
+  .home-friends-activity-card { min-height: 128px; padding: 11px 10px; }
+}
+@media (min-width: 1024px) {
+  .home-listening-stat:nth-child(2n) { border-right: 1px solid rgb(255 255 255 / .08); }
+  .home-listening-stat:nth-child(4n) { border-right: 0; }
+  .home-listening-stat:nth-last-child(-n+2) { border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .home-listening-stat:nth-last-child(-n+4) { border-bottom: 0; }
+}
+@media (max-width: 600px) {
+  html[data-theme="apple"] .home-playlists-heading :is(h2,p) { color: #1c2838 !important; }
+}
 @media (max-width: 600px) {
   html[data-theme="apple"] body .music-intelligence .mi-donuts-grid { grid-template-columns: minmax(0, 1fr) !important; }
   html[data-theme="apple"] body .music-intelligence .mi-donut-card {
@@ -1260,4 +1683,184 @@ html[data-theme="apple"] body .music-intelligence .mi-donut-detail { color: #626
     max-height: 260px !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
+}
+
+/* Search cards keep their labels legible over photography in both themes. */
+.audiva-search-title { color: #fff !important; text-shadow: 0 2px 18px rgb(0 0 0 / .45); }
+.audiva-search-description { color: #f2f5fb !important; text-shadow: 0 1px 8px rgb(0 0 0 / .5); }
+.audiva-search-banner-shade { background: linear-gradient(90deg,rgba(4,10,21,.82),rgba(4,10,21,.58) 56%,rgba(4,10,21,.28)),linear-gradient(0deg,rgba(4,10,21,.56),transparent 70%); }
+.audiva-search-recent-shade { background: linear-gradient(0deg,rgba(5,11,23,.9),rgba(5,11,23,.22) 78%); }
+.audiva-search-recent-title { color: #fff !important; text-shadow: 0 1px 8px #0009; }
+.audiva-search-recent-subtitle { color: #e7edf7 !important; text-shadow: 0 1px 7px #000b; }
+.audiva-search-category-shade { background: linear-gradient(0deg,rgba(4,9,20,.88),rgba(4,9,20,.34) 72%,rgba(4,9,20,.12)); }
+.audiva-search-category-title { color: #fff !important; text-shadow: 0 2px 10px #000b; }
+.audiva-search-category-subtitle { color: #f1f5fb !important; text-shadow: 0 1px 7px #000b; }
+.audiva-search-category-icon { color: #a8fff6 !important; filter: drop-shadow(0 1px 5px #0009); }
+html[data-theme="apple"] .audiva-search-banner-shade { background: linear-gradient(90deg,rgba(4,10,21,.78),rgba(4,10,21,.5) 58%,rgba(4,10,21,.24)),linear-gradient(0deg,rgba(4,10,21,.5),transparent 72%); }
+html[data-theme="apple"] .audiva-search-recent-card { border-color: rgb(255 255 255 / .32) !important; }
+html[data-theme="apple"] .audiva-search-category-card { border: 1px solid rgb(255 255 255 / .28); }
+
+/* The compact Apple statistics hero must retain its two intended title lines. */
+@media (max-width: 700px) {
+  html body .music-intelligence .mi-header h1 {
+    max-width: 100%;
+    font-size: clamp(33px, 9.6vw, 40px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.045em !important;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+  .mi-header .mi-brand { gap: 8px; margin-bottom: 22px; }
+  .mi-header .mi-brand .audiva-brand-mark { width: 46px; height: 46px; flex-basis: 46px; }
+  .mi-header .mi-brand .audiva-brand-mark img { width: 46px !important; height: 46px !important; }
+  .mi-header .mi-local-badge { max-width: 105px; line-height: 1.25; }
+}
+
+html[data-theme="apple"] .favorites-banner-icon {
+  background: linear-gradient(145deg,#edf4fb,#e1eaf4 52%,#f7f9fc) !important;
+  box-shadow: 0 14px 34px rgb(31 49 72 / .16) !important;
+}
+html[data-theme="apple"] .favorites-banner-icon svg { color: #277b96 !important; }
+
+/* Keep collection artwork square, prominent and unobstructed on phones. */
+.audiva-collection .collection-cover {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: rgba(45, 79, 77, .35);
+  box-shadow: 0 18px 42px rgb(0 0 0 / .3), 0 0 0 1px rgb(255 255 255 / .18);
+}
+.audiva-collection .collection-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 700px) {
+  .audiva-collection .collection-cover {
+    width: min(52vw, 200px) !important;
+    height: auto !important;
+    align-self: center;
+    border-radius: 16px;
+  }
+  .audiva-collection .collection-cover span {
+    inset: auto 8px 8px !important;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    margin-inline: auto;
+    padding: 8px 12px !important;
+    border: 1px solid rgb(255 255 255 / .28);
+    border-radius: 999px;
+    background: rgb(8 16 29 / .72);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.2;
+    backdrop-filter: blur(14px);
+  }
+}
+
+/* Keep the lyrics panel layout intact and align its three bottom actions. */
+@media (max-width: 767px) {
+  .now-playing--panel-lyrics .audiva-lyrics-panel > footer {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-content: stretch;
+    gap: 8px;
+  }
+  .now-playing--panel-lyrics .audiva-lyrics-panel > footer > .audiva-share-trigger {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 10px;
+    justify-self: center;
+  }
+  .now-playing--panel-lyrics .audiva-lyrics-panel > footer > button:not(.audiva-share-trigger) {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 6px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+}
+
+/* Video playback uses the available phone height and can scroll when the
+   transport controls need more room than the viewport. */
+@media (max-width: 767px) {
+  .audiva-app main.now-playing--video {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: max(10px, env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)) !important;
+    overscroll-behavior-y: contain;
+  }
+  .now-playing--video .now-playing__header {
+    width: calc(100% - 28px);
+    margin: 0 auto 12px;
+    gap: 8px;
+  }
+  .now-playing--video .now-playing__layout {
+    display: flex !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    max-height: none;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    overflow: visible !important;
+  }
+  .now-playing--video .now-playing__video-frame {
+    position: relative;
+    left: auto;
+    right: auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 12px;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .now-playing--video .now-playing__video-frame #audiva-video-slot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: none;
+    min-height: 0;
+    border: 1px solid rgb(255 255 255 / .16);
+    border-radius: 14px;
+    background: #05070a;
+    overflow: hidden;
+  }
+  .now-playing--video .now-playing__video-frame > span {
+    padding: 8px 3px 0;
+    color: #aab8c9;
+    font-size: 9px;
+    letter-spacing: .12em;
+  }
+  .now-playing--video .now-playing__video-frame > span button { font-size: 11px; }
+  .now-playing--video .now-playing__record {
+    width: calc(100% - 32px);
+    max-width: 520px;
+    margin: 0 auto;
+    flex: 0 0 auto;
+  }
+  .now-playing--video .now-playing__identity { gap: 12px; }
+  .now-playing--video .now-playing__identity h1 { font-size: clamp(20px, 6vw, 25px); line-height: 1.12; }
+  .now-playing--video .now-playing__identity p { margin-top: 4px; font-size: 15px; }
+  .now-playing--video .now-playing__identity div > span { display: block; margin-top: 4px; font-size: 11px; }
+  .now-playing--video .now-playing__timeline { margin-top: 12px; }
+  .now-playing--video .now-playing__transport { margin: 8px 0 10px; }
+  .now-playing--video .now-playing__volume { margin-bottom: 6px; }
+  .now-playing--video .now-playing__giant-disc { opacity: .07; }
+  .now-playing--video .now-playing__plasma { opacity: .42; }
 }

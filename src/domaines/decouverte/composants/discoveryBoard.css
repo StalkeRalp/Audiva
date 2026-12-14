@@ -54,3 +54,54 @@
 .db-surface>footer{padding-inline:clamp(16px,2.2vw,34px)}
 @media(max-width:900px){.db-panels{grid-template-columns:minmax(0,1.35fr) minmax(250px,.9fr)}}
 @media(max-width:700px){.discovery-board{padding:4px 0 120px}.db-surface{border-radius:18px 18px 0 0}.db-navigation{padding-inline:14px}.db-hero{padding-inline:20px}.db-albums{padding-inline:14px}.db-panels{grid-template-columns:minmax(0,1fr);padding-inline:14px}.db-album-rail>button{flex:0 0 min(42vw,190px);min-width:0}.db-surface>footer{padding-inline:14px}}
+
+/* Phone layout: keep discovery tabs usable and prevent artwork from covering
+   category titles and descriptions at narrow widths. */
+@media (max-width: 639px) {
+  .discovery-board { padding: 0 0 calc(118px + env(safe-area-inset-bottom)); }
+  .db-surface { border-radius: 0; overflow: visible; }
+  .db-navigation { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .db-navigation nav { order: 0; flex: 1 1 100%; width: 100%; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .db-navigation nav::-webkit-scrollbar { display: none; }
+  .db-navigation nav a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 10px 1px; font-size: 13px; font-weight: 750; letter-spacing: 0; }
+  .db-navigation nav a svg { width: 17px; height: 17px; flex: 0 0 17px; }
+  .db-navigation .db-spotify-account { order: 1; flex: 1 1 auto; justify-content: center; min-height: 38px; }
+  .db-navigation .db-refresh { order: 2; width: 38px; height: 38px; flex: 0 0 38px; }
+  .db-hero { height: clamp(360px, 58svh, 500px); min-height: 360px; margin-top: 0; padding: 24px 18px 26px; align-items: flex-end; }
+  .db-hero-image { object-position: center 35%; }
+  .db-hero-copy { max-width: 100%; padding: 0; text-align: left; }
+  .db-hero h1 { font-size: clamp(34px, 10vw, 48px); }
+  .db-hero-copy > p { font-size: 14px; }
+  .db-hero-copy > div { gap: 8px; margin-top: 16px; }
+  .db-hero .db-primary, .db-hero .db-secondary { min-height: 44px; padding: 11px 13px; font-size: 11px; }
+  .db-browse { padding: 34px 14px 22px; }
+  .db-browse > header { display: flex; flex-direction: column; align-items: stretch !important; gap: 14px !important; }
+  .db-browse > header > div:first-child { min-width: 0; }
+  .db-browse h2 { font-size: clamp(24px, 7vw, 30px); line-height: 1.12; }
+  .db-browse header p { margin-top: 7px; font-size: 12px; line-height: 1.5; }
+  .db-browse-filters { width: 100%; overflow-x: auto; gap: 7px; padding: 2px 0 4px; scrollbar-width: none; }
+  .db-browse-filters::-webkit-scrollbar { display: none; }
+  .db-browse-filters button { flex: 0 0 auto; min-height: 38px; padding: 8px 12px; font-size: 11px; }
+  .db-category-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .db-category-card { min-height: 132px; padding: 15px 16px; border-radius: 16px; }
+  .db-category-card h3 { max-width: 62%; margin-top: 8px; font-size: 22px; }
+  .db-category-card > p { max-width: 62%; margin-top: 6px; font-size: 12px; line-height: 1.4; }
+  .db-category-cover { right: 10px; bottom: 8px; width: 78px; height: 78px; border-radius: 10px; opacity: .9; transform: rotate(9deg); }
+  .db-category-arrow { left: auto; right: 14px; bottom: 14px; z-index: 3; width: 28px; height: 28px; background: #08111dcc; color: #fff; }
+  .db-shortcuts { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 8px 14px 24px; }
+  .db-shortcuts > a { min-height: 76px; gap: 12px; padding: 13px; }
+  .db-albums { padding: 18px 14px 22px; }
+  .db-panels { padding: 0 12px 22px; gap: 12px; }
+  .db-charts, .db-genres, .db-music-panel { padding: 16px 13px; border-radius: 16px; }
+  .db-genres > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .db-genres > div > a { min-height: 44px; padding: 10px 6px; font-size: 11px; }
+  .db-artist-spotlight { min-width: 0; }
+  .db-artist-spotlight > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .db-artist-card { min-width: 0; }
+  .db-artist-photo { aspect-ratio: 1; }
+  .db-music-panel .db-track-list article { gap: 7px; padding: 10px 3px; }
+  .db-music-panel .db-track-info { gap: 8px; }
+  .db-music-panel .db-track-info img { width: 42px; height: 42px; flex-basis: 42px; }
+  .db-music-panel .db-icon { width: 34px; height: 34px; }
+  .db-surface > footer { padding: 18px 14px 24px; font-size: 10px; line-height: 1.6; }
+}

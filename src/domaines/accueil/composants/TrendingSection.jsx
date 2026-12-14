@@ -17,7 +17,7 @@ export default function TrendingSection({ tracks = [] }) {
         <Link href="/decouverte/tendances" className="inline-flex items-center gap-1 text-xs font-bold text-white/60 transition hover:text-[#72eee7]">Voir tout <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2.4} /></Link>
       </div>
 
-      <div className="relative overflow-hidden border border-white/10 bg-[#0b1221] shadow-[0_18px_42px_rgba(0,0,0,.18)]">
+      <div className="home-trending-list relative overflow-hidden border border-white/10 bg-[#0b1221] shadow-[0_18px_42px_rgba(0,0,0,.18)]">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#72eee7]/55 to-transparent" />
         <div className="flex items-center justify-between border-b border-white/[.06] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#7785a3]"><span>Vos titres du moment</span><span className="hidden items-center gap-1 sm:flex"><HugeiconsIcon icon={ChartLineData01Icon} size={14} />Votre classement</span></div>
         <div className="divide-y divide-white/5">
@@ -25,7 +25,7 @@ export default function TrendingSection({ tracks = [] }) {
           {tracks.map((track, index) => (
             <TrackRow
               key={track.id}
-              track={track}
+              track={{ ...track, cover: track.cover || "/placeholders/audio-cover.svg" }}
               index={index}
               position={null}
               ranking={0}

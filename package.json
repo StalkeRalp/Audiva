@@ -29,5 +29,15 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
     "tailwindcss": "^4"
+  },
+  "allowScripts": {
+    "utf-8-validate@5.0.10": true,
+    "utf-8-validate@6.0.6": true,
+    "bufferutil@4.1.0": true,
+    "bigint-buffer@1.1.5": true,
+    "keccak@3.0.4": true,
+    "protobufjs@6.11.6": true,
+    "secp256k1@4.0.5": true,
+    "unrs-resolver@1.12.2": true
   }
 }

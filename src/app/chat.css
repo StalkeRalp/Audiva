@@ -338,3 +338,16 @@ html[data-theme="apple"] .chat-list-loading>i{background:linear-gradient(90deg,#
 .chat-history-loading::before{width:16px;height:16px;border:2px solid #ffffff22;border-top-color:#76eee9;border-radius:50%;content:"";animation:chat-list-spin .75s linear infinite}
 html[data-theme="apple"] .chat-history-loading{color:#687383}
 html[data-theme="apple"] .chat-history-loading::before{border-color:#dfe4e9;border-top-color:#087f85}
+.chat-inbox-hint{display:flex;align-items:center;gap:9px;padding:13px 10px;color:#91a0bd;font-size:12px}
+.chat-inbox-hint-icon{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border:1px solid #76eee92a;border-radius:11px;background:#76eee90d;color:#76eee9}
+.chat-inbox-hint p{flex:1;line-height:1.45}
+.chat-inbox-hint a{flex:0 0 auto;color:#a6f6ef;font-size:11px;font-weight:750;white-space:nowrap}
+html[data-theme="apple"] .chat-inbox-hint{color:#697586}
+html[data-theme="apple"] .chat-inbox-hint-icon{border-color:#dce2e9;background:#f3f6f9;color:#087f85}
+html[data-theme="apple"] .chat-inbox-hint a{color:#087f85}
+@media(max-width:639px){
+  .audiva-chat .chat-conversation-items--contact-hint{display:flex!important;flex-direction:column;}
+  .audiva-chat .chat-inbox-hint{margin-top:auto;min-height:125px;justify-content:center;flex-direction:column;gap:8px;padding:22px 14px calc(24px + env(safe-area-inset-bottom));text-align:center;}
+  .audiva-chat .chat-inbox-hint p{max-width:28ch;flex:0 0 auto;font-size:13px;}
+  .audiva-chat .chat-inbox-hint a{font-size:12px;}
+}

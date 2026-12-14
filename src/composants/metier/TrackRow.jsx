@@ -1,11 +1,12 @@
 "use client";
 
 import { startTrackDrag } from "@/utilitaires/trackDrag";
-import Image from "next/image";
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon, FavouriteIcon, Menu01Icon, ArrowUp02Icon, ArrowDown02Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import { useLecteurControlsStore } from "@/domaines/lecteur/stores/lecteurStore";
+import { PochetteImage } from "@/composants/ui/PochetteImage";
+import { getTrackCover } from "@/utilitaires/getTrackCover";
 
 export default function TrackRow({ track, index, ranking, position = "stable", onClick }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -64,8 +65,9 @@ export default function TrackRow({ track, index, ranking, position = "stable", o
       <div className="flex items-center gap-3 flex-1 min-w-0">
         {/* Pochette */}
         <div className="relative w-12 h-12 rounded-md overflow-hidden shrink-0 group-hover:ring-2 group-hover:ring-[#72eee7]/50 transition">
-          <Image unoptimized
-            src={track.cover || "/placeholder.jpg"}
+          <PochetteImage
+            unoptimized
+            src={getTrackCover(track) || "/placeholders/audio-cover.svg"}
             alt={track.title}
             fill
             className="object-cover"

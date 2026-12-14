@@ -24,4 +24,47 @@
 @media(max-width:700px){.collection-banner--spotify{min-height:0;padding-top:34px;padding-bottom:30px}.collection-banner-equalizer{right:5%;bottom:18px;height:52px;gap:3px;opacity:.2}.collection-banner-equalizer i{width:2px}.audiva-album .collection-banner--spotify>.collection-banner-cover{width:160px;height:160px}.collection-banner--spotify .collection-heading small{justify-content:center;flex-wrap:wrap;gap:8px}.collection-banner--spotify>.collection-banner-shade{background:linear-gradient(180deg,rgba(5,12,20,.42),rgba(5,12,20,.75));}}
 @media(prefers-reduced-motion:reduce){.collection-banner--spotify *,.collection-banner--spotify>.collection-banner-backdrop{animation:none!important;}}
 
+/* Small-screen collection details: preserve the full track title and make
+   controls readable and comfortable to tap. */
+@media(max-width:700px){
+  .audiva-collection .collection-heading h1{font-size:clamp(32px,9vw,42px);line-height:1.08;letter-spacing:-.04em}
+  .audiva-collection .collection-heading>span{font-size:10px;line-height:1.5;letter-spacing:.1em}
+  .audiva-collection .collection-heading p{font-size:15px;line-height:1.55}
+  .audiva-collection .collection-heading small{font-size:13px;line-height:1.6}
+  .audiva-collection .collection-body{padding-left:14px;padding-right:14px}
+  .audiva-collection .collection-actions{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;margin-bottom:18px;padding-bottom:14px}
+  .audiva-album .collection-actions :is(a,button,summary){min-height:44px;gap:8px;padding:11px 14px;font-size:13px;font-weight:600}
+  .audiva-album .collection-actions .collection-play{font-size:14px;padding:12px 18px}
+  .audiva-album .collection-actions select{height:44px;min-width:150px;margin-left:auto;padding:0 14px;font-size:13px;font-weight:600}
+  .audiva-album .collection-table-head{grid-template-columns:22px minmax(0,1fr) 40px 32px;gap:8px;padding:12px 4px;font-size:10px;letter-spacing:.08em}
+  .audiva-album .collection-tracks article{grid-template-columns:22px minmax(0,1fr) 40px 32px;gap:8px;min-height:82px;padding:12px 4px}
+  .audiva-album .collection-track{min-width:0;gap:10px;font-size:15px}
+  .audiva-album .collection-track>img{width:46px;height:46px}
+  .audiva-album .collection-track-meta{font-size:14px;line-height:1.4}
+  .audiva-album .collection-track-meta small{margin-top:4px;font-size:12px;line-height:1.4}
+  .audiva-album .collection-tracks article>span:first-child{font-size:13px}
+  .audiva-album .collection-tracks article>small{font-size:12px}
+  .audiva-album .collection-tracks summary{width:38px;height:38px}
+  .audiva-album .collection-tracks summary svg{width:21px;height:21px}
+  .audiva-album .collection-footnote{font-size:12px;line-height:1.65;margin-top:18px}
+  .audiva-collection .collection-actions:has(details[open]){overflow:visible!important}
+  .audiva-collection .collection-actions details[open]>div{left:0;right:auto;width:min(260px,calc(100vw - 28px));max-height:min(60vh,420px);overflow-y:auto}
+  .audiva-collection .collection-actions details[open]>div button{min-height:44px;padding:11px 13px;font-size:14px}
+}
+html[data-theme="apple"] .audiva-collection .collection-actions details>div{border-color:#dce2e9;background:#fff;color:#1f2b3c;box-shadow:0 16px 40px #26364b30}
+html[data-theme="apple"] .audiva-collection .collection-actions details>div button{color:#263448}
+html[data-theme="apple"] .audiva-collection .collection-actions details>div button:hover{background:#f0f4f8}
+@media(max-width:700px){
+  .audiva-collection:not(.audiva-album) .collection-heading h1{font-size:clamp(30px,8vw,40px);line-height:1.08}
+  .audiva-collection:not(.audiva-album) .collection-heading small{font-size:13px;line-height:1.55}
+  .audiva-collection:not(.audiva-album) .collection-tracks article{grid-template-columns:22px minmax(0,1fr) 42px 32px;gap:8px;min-height:78px;padding:11px 4px}
+  .audiva-collection:not(.audiva-album) .collection-table-head{grid-template-columns:22px minmax(0,1fr) 42px 32px;gap:8px;padding:11px 4px;font-size:10px}
+  .audiva-collection:not(.audiva-album) .collection-track{gap:10px;font-size:15px}
+  .audiva-collection:not(.audiva-album) .collection-track>img{width:46px;height:46px}
+  .audiva-collection:not(.audiva-album) .collection-track-meta{font-size:14px;line-height:1.4}
+  .audiva-collection:not(.audiva-album) .collection-track-meta small{font-size:12px;line-height:1.4}
+  .audiva-collection:not(.audiva-album) .collection-tracks article>small{font-size:12px}
+  .audiva-collection:not(.audiva-album) .collection-tracks summary{width:38px;height:38px}
+}
+
 .collection-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 82px);right:20px;z-index:120;display:flex;align-items:center;gap:11px;width:max-content;max-width:min(420px,calc(100vw - 24px));padding:12px 14px;border:1px solid #76eee96b;border-radius:15px;background:rgba(10,22,37,.96);color:#eafffc;box-shadow:0 14px 38px #0005;backdrop-filter:blur(18px);animation:collection-toast-in .2s ease-out both}.collection-toast-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#76eee91b;color:#76eee9}.collection-toast-message{color:inherit;font-size:13px;line-height:1.4;font-weight:600}.audiva-collection .collection-toast>button{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#ffffff12;color:inherit}.audiva-collection .collection-toast>button:hover{background:#ffffff24}.collection-toast>button svg{width:17px;height:17px}@keyframes collection-toast-in{from{opacity:0;transform:translate3d(0,-7px,0)}to{opacity:1;transform:translate3d(0,0,0)}}@media(max-width:640px){.collection-toast{top:calc(env(safe-area-inset-top,0px) + 70px);right:12px;left:12px;width:auto;max-width:none}}
